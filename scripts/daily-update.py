@@ -25,20 +25,20 @@ LNAME={'Harvey and Nichols Family Dentistry':'LKW','Harvey and Nichols King':'HN
 LORDER=['LKW','LT','HNR','HNS','HNK','PB','PR','OSB']
 LNAME_DISP={'LKW':'H&N Lakewood','LT':'H&N Lincoln Trail','HNR':'H&N Radcliff','HNS':'H&N Shepherdsville','HNK':'H&N King','PB':'Proctor Bardstown','PR':'Proctor Radcliff','OSB':'Osbourne Family'}
 A6={'LKW','LT','HNR','HNS','PB','PR'}
-BD=18  # November BD thru 11/25 (last biz day; Thx 11/26-27 closed, data range 11/01-11/29). Nov 2026 TOTAL biz days = 19 (21 weekdays − Thanksgiving Thu 11/26 + Fri 11/27 closed; open Veterans Day 11/11).
+BD=19  # November FINAL — all 19 biz days complete (thru 11/30). Nov 2026 TOTAL biz days = 19 (21 weekdays − Thanksgiving Thu 11/26 + Fri 11/27 closed; open Veterans Day 11/11).
 TOTAL_BD=19
 # 'as of' dates for metrics NOT refreshed daily (bump when you re-pull each):
-ASOF_PHONES='Nov 24'   # Mango answer rate — FRESH November MTD paste (Kyle, 11/24)
+ASOF_PHONES='Nov 30'   # Mango answer rate — FINAL November paste (Kyle, 11/30)
 ASOF_SUPPLIES='Nov pending (Sep booked)'  # supply-cost %: Nov blank until books close; Aug/Sep booked from Financials sheet
-ASOF_HYGIENE='Oct 30'   # active hygiene (recare) patients — location-grouped pull 10/30 — CARRIED into Nov
+ASOF_HYGIENE='Nov 30'   # active hygiene (recare) patients — location-grouped pull 11/30 (FRESH)
 # Active hygiene patients = 'Active w/ Recare' from the Active Patients in Recare report — LOCATION-GROUPED (deduped;
 # the by-provider version overcounts). 10/30 pull grand total 15,217 (matches report). Refresh when re-pulled:
-RECARE={'LKW':5198,'HNK':636,'LT':2983,'HNR':1540,'HNS':605,'OSB':2672,'PB':996,'PR':633}
+RECARE={'LKW':5336,'HNK':675,'LT':3032,'HNR':1598,'HNS':656,'OSB':3007,'PB':1039,'PR':692}
 # Monthly new-patient goal per office (Kyle, 10/7). Carried every month until changed.
 NPGOAL={'LKW':120,'PB':120,'PR':80,'HNR':80,'HNS':40,'HNK':40,'LT':80,'OSB':80}
 
 # ---------- ProviderTotals 9/8 ----------
-pt=list(csv.reader(open(f"{D}/ProviderTotals (33).csv",encoding="utf-8-sig")))  # 11/01-11/29 MTD (last biz day 11/25), All providers incl King+OSB
+pt=list(csv.reader(open(f"{D}/ProviderTotals (35).csv",encoding="utf-8-sig")))  # 11/01-11/30 FINAL month, All providers incl King+OSB
 ptg={};ptc={};pta={}  # pta = ADJUSTED production = "Production Total" col 5 (gross − charge/credit adj); per Tiffany 11/18
 for r in pt[12:]:
     if not r or not r[0].strip() or r[0].strip()=='Provider Totals':continue
@@ -67,7 +67,7 @@ ploc=build_ploc('Nov')       # primary (P/C 9, 11/10) — Vong→PB, Wofford→H
 ploc_oct=build_ploc('Oct')   # fallback for providers absent from partial Nov
 
 # ---------- PPP 38 (patient counts) ----------
-ppp=list(csv.reader(open(f"{D}/Production per Patient (29).csv",encoding="utf-8-sig")))
+ppp=list(csv.reader(open(f"{D}/Production per Patient (30).csv",encoding="utf-8-sig")))
 ph=ppp[0];pccols=[(i,ph[i]) for i in range(len(ph)) if ph[i].endswith('~Patient Count')]
 sepp=[r for r in ppp[1:] if len(r)>2 and r[0].strip()=='2026' and r[1].strip()=='Nov']
 patients={}
@@ -80,7 +80,7 @@ for r in sepp:
             except:pass
 
 # ---------- Timeclock 9/8 ----------
-tc=list(csv.reader(open(f"{D}/Time clock summary 11-01-2026 - 11-29-2026.csv")))
+tc=list(csv.reader(open(f"{D}/Time clock summary 11-01-2026 - 11-30-2026.csv")))
 hours={}
 for r in tc[1:]:
     if len(r)<5:continue
@@ -90,7 +90,7 @@ for r in tc[1:]:
 
 # ---------- DepositSlip 26 (MTD collections by location) ----------
 coll={}
-dr=csv.reader(open(f"{D}/DepositSlip (66).csv",encoding="utf-8-sig"));seen=False  # 11/01-11/30 MTD (actual cash thru 11/29); (67)=11/27 single-day companion
+dr=csv.reader(open(f"{D}/DepositSlip (68).csv",encoding="utf-8-sig"));seen=False  # 11/01-11/30 FINAL month cash; (69)=11/30 single-day companion
 for row in dr:
     if not row or len(row)<12:continue
     if row[0].strip().startswith("Transaction Date"):seen=True;continue
@@ -102,14 +102,14 @@ for row in dr:
 
 # ---------- New Patients 81 (Sept) ----------
 npd={}
-for r in list(csv.reader(open(f"{D}/New Patients all offices (28).csv")))[1:]:
+for r in list(csv.reader(open(f"{D}/New Patients all offices (29).csv")))[1:]:
     if len(r)<3 or r[1].strip()!='Nov':continue
     c=LNAME.get(r[0].strip())
     if c:npd[c]=int(r[2])
 
 # ---------- phones (Kyle, Sept MTD ~9/5) ----------
-PH={'HNK':(697,500,197,72),'HNR':(876,705,171,80),'PR':(1255,589,666,47),'LKW':(1587,1145,442,72),
-    'LT':(806,622,184,77),'PB':(1216,877,339,72),'OSB':(1056,790,266,75),'HNS':(716,493,223,69)}
+PH={'HNK':(799,568,231,71),'HNR':(1009,799,210,79),'PR':(1419,699,720,49),'LKW':(1831,1333,498,73),
+    'LT':(931,706,225,76),'PB':(1404,958,446,68),'OSB':(1204,900,304,75),'HNS':(813,552,261,68)}
 
 # ---------- location GROSS split: PT gross allocated across ALL 8 locations by P/C loc weights ----------
 # ProviderTotals now includes King + Osbourne providers (Providers: All included), so all 8 unify on GROSS
@@ -118,7 +118,7 @@ import collections as C
 A8=set(LORDER)
 # New providers absent from the carried Oct P/C split weights -> assign full gross to their known location.
 # (Without this a new provider's gross would dump to the LKW fallback.) Add new hires here each month.
-NEWPROV_LOC={}  # (Vong retired 11/10 — now in fresh Nov P/C weights, maps to PB automatically. Add new hires here if they appear in PT before P/C.)
+NEWPROV_LOC={('burton','leslie'):'OSB'}  # Leslie Burton, new OSB hygienist (in PT 11/30 but not yet in 11/13 P/C weights; remove once fresh P/C includes her)
 locgross=C.defaultdict(float)
 _unmapped=[]
 for k,g in ptg.items():
@@ -223,7 +223,7 @@ def locrow(c):
 
 # ---------- AR from AgedReceivables 87 ----------
 arloc={};cur=None
-for l in open(f"{D}/AgedReceivables (35).csv",encoding='utf-8'):
+for l in open(f"{D}/AgedReceivables (36).csv",encoding='utf-8'):
     m=re.match(r'^(.*?) - Location Aged Totals',l)
     if m:cur=LNAME.get(m.group(1).strip());arloc[cur]={} if cur else None;continue
     if l.startswith('HNDShep - Summary'):cur='ORG';arloc['ORG']={};continue
@@ -282,22 +282,22 @@ for r in dh[1:]:
 
 REMAIN=sum(sched.values())
 
-header=f"""// November 2026 — BD{BD} of {TOTAL_BD} (as of Nov 29, last biz day 11/25; Nov 2026 = 19 biz days: 21 weekdays − Thanksgiving Thu 11/26 + Fri 11/27).
+header=f"""// November 2026 — BD{BD} of {TOTAL_BD} FINAL (month complete 11/30; Nov 2026 = 19 biz days: 21 weekdays − Thanksgiving Thu 11/26 + Fri 11/27).
 // October 2026 FINAL frozen at lib/months/2026-10.ts (prod $2,964,078 · coll $1,409,485 · 663 NP).
-// Production: ALL 8 locations = ProviderTotals (33) (11/01–11/29 MTD, Providers: All included) GROSS Procedure Charges
+// Production: ALL 8 locations = ProviderTotals (35) (11/01–11/30 FINAL, Providers: All included) GROSS Procedure Charges
 //   ${PT_GRAND:,.0f}, split to location by Nov P/C-Summary(11) per-provider weights, CARRIED 11/13 (ties to PT grand).
 //   King + Osbourne unified on GROSS. Vong (PB) + Wofford (HNK) in Nov P/C — no manual mapping. ORG production ${ORG_PROD:,}.
-// COLLECTIONS = DepositSlip (66) 11/01–11/29 MTD by location (source of truth). Org ${ORG_COLL:,}.
-// PPP (29) patient counts FRESH (11/29). NP (28) FRESH (11/29). Hours = Time Clock 11/01–11/29 (fresh).
+// COLLECTIONS = DepositSlip (68) 11/01–11/30 FINAL by location (source of truth). Org ${ORG_COLL:,}.
+// PPP (30) patient counts FINAL (11/30). NP (29) FINAL (11/30). Hours = Time Clock 11/01–11/30 (final).
 // Providers: full roster = ProviderTotals gross (incl King/OSB). ytd base/roster/location-stock from FROZEN 2026-10.ts.
-// AR = AgedReceivables (35) as of 11/29 (org = sum of 8 locs). DH schedule = (19, CARRIED 11/23). Phones = Mango Nov MTD (11/24, CARRIED). Recare 10/30 (CARRIED). Goals carried.
+// AR = AgedReceivables (36) as of 11/30 (org = sum of 8 locs). DH schedule = (19, CARRIED — month over). Phones = Mango Nov FINAL (11/30). Recare 11/30 (FRESH, grand 15,978). P/C weights (11) still 11/13 — refresh before freeze. Goals carried.
 """
 
 out=[]
 out.append(carry_head.rstrip()+"\n\n")
 out.append(header)
 out.append("export const PERIOD_INFO = {\n")
-out.append("  label:          'November 2026',\n  dataAsOf:       'Nov 29',\n  totalBizDays:   %d,\n  daysComplete:   %d,\n  daysRemaining:  %d,\n}\n\n"%(TOTAL_BD,BD,TOTAL_BD-BD))
+out.append("  label:          'November 2026',\n  dataAsOf:       'Nov 30',\n  totalBizDays:   %d,\n  daysComplete:   %d,\n  daysRemaining:  %d,\n}\n\n"%(TOTAL_BD,BD,TOTAL_BD-BD))
 out.append("export const DEMO_DATA = {\n  period: 'November 2026',\n  org: {\n")
 out.append(f"    production:      {ORG_PROD},\n    productionGoal:  3237500,\n    collections:     {ORG_COLL},\n    collectionsGoal: 1505000,\n")
 out.append(f"    newPatients:     {ORG_NP},\n    activePatients:  2531,\n    phoneAnswerRate: {ORG_PHONE},\n    hygieneRecare:   95.3,\n    suppliesPct:     0,\n  }},\n\n")
@@ -312,14 +312,14 @@ out.append(f"    buckets: {{ d0_30: {org_b['d0_30']}, d31_60: {org_b['d31_60']},
 out.append(f"    pcts:    {{ d0_30: {opct(org.get('g0',0))}, d31_60: {opct(org.get('g31',0))}, d61_90: {opct(org.get('g61',0))}, d90plus: {opct(org.get('g90',0))} }},\n")
 out.append(f"    arToProdRatio: {round(org_net/2964078,2)},\n    locations: [\n"+"\n".join(arrow(c) for c in LORDER if c in arloc)+"\n    ],\n  },\n}\n\n")
 # SCHEDULE_DATA
-out.append("export const SCHEDULE_DATA = {\n  asOf: 'November 29, 2026',\n\n  remainingThisMonth: {\n")
+out.append("export const SCHEDULE_DATA = {\n  asOf: 'November 30, 2026',\n\n  remainingThisMonth: {\n")
 out.append(f"    daysRemaining:  {TOTAL_BD-BD},\n    scheduledTotal: {REMAIN},\n    mtdGross:       {ORG_PROD},\n    monthlyGoal:    3237500,\n    locations: [\n")
 out.append("\n".join(remrow(c) for c in ['LKW','PB','PR','LT','HNS','HNR','OSB','HNK'])+"\n    ],\n  },\n\n")
 out.append(fm.rstrip()+"\n\n")
 out.append("  "+ps_block.strip()+"\n  ],\n}\n\n")
 # leaderboard = MTD
 out.append("// ─── DAILY LEADERBOARD — November MTD gross (no single-day baseline yet at BD%d) ──\n"%BD)
-out.append("export const DAILY_LEADERBOARD = {\n  date:      'November (thru 11/29)',\n  dateShort: 'Nov MTD',\n  doctors: [\n")
+out.append("export const DAILY_LEADERBOARD = {\n  date:      'November (FINAL)',\n  dateShort: 'Nov final',\n  doctors: [\n")
 out.append("\n".join(f"    {{ name:{esc(r['name'])}, locationCode:'{r['loc']}', dailyProd:{r['g']} }}," for r in docs if r['g']>0)+"\n  ],\n")
 out.append("  hygienists: [\n"+"\n".join(f"    {{ name:{esc(r['name'])}, locationCode:'{r['loc']}', dailyProd:{r['g']} }}," for r in hygs if r['g']>0)+"\n  ],\n}\n\n")
 out.append("export const REMAINING_SCHEDULE_BY_PROVIDER: Record<string, number> = {\n")
