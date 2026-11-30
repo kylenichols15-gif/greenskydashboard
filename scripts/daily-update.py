@@ -25,11 +25,11 @@ LNAME={'Harvey and Nichols Family Dentistry':'LKW','Harvey and Nichols King':'HN
 LORDER=['LKW','LT','HNR','HNS','HNK','PB','PR','OSB']
 LNAME_DISP={'LKW':'H&N Lakewood','LT':'H&N Lincoln Trail','HNR':'H&N Radcliff','HNS':'H&N Shepherdsville','HNK':'H&N King','PB':'Proctor Bardstown','PR':'Proctor Radcliff','OSB':'Osbourne Family'}
 A6={'LKW','LT','HNR','HNS','PB','PR'}
-BD=19  # November FINAL — all 19 biz days complete (thru 11/30). Nov 2026 TOTAL biz days = 19 (21 weekdays − Thanksgiving Thu 11/26 + Fri 11/27 closed; open Veterans Day 11/11).
-TOTAL_BD=19
+BD=1  # DECEMBER — SET PER DROP (biz days elapsed). Dec biz days: 1,2,3,4,7,8,9,10,11,14,15,16,17,18,21,22,23,28,29,30 (24,25,31 closed).
+TOTAL_BD=20  # December 2026 = 20 biz days: 23 weekdays − closed 12/24, 12/25, 12/31 (Kyle 11/30)
 # 'as of' dates for metrics NOT refreshed daily (bump when you re-pull each):
 ASOF_PHONES='Nov 30'   # Mango answer rate — FINAL November paste (Kyle, 11/30)
-ASOF_SUPPLIES='Nov pending (Sep booked)'  # supply-cost %: Nov blank until books close; Aug/Sep booked from Financials sheet
+ASOF_SUPPLIES='Dec pending'  # supply-cost %: blank until books close each month
 ASOF_HYGIENE='Nov 30'   # active hygiene (recare) patients — location-grouped pull 11/30 (FRESH)
 # Active hygiene patients = 'Active w/ Recare' from the Active Patients in Recare report — LOCATION-GROUPED (deduped;
 # the by-provider version overcounts). 10/30 pull grand total 15,217 (matches report). Refresh when re-pulled:
@@ -63,13 +63,13 @@ def build_ploc(month):
             if abs(v)>0.005:
                 d.setdefault(k,{});d[k][code]=d[k].get(code,0)+v
     return d
-ploc=build_ploc('Nov')       # primary (P/C 9, 11/10) — Vong→PB, Wofford→HNK
-ploc_oct=build_ploc('Oct')   # fallback for providers absent from partial Nov
+ploc=build_ploc('Dec')       # primary — current-month P/C split weights
+ploc_oct=build_ploc('Nov')   # fallback for providers absent from partial Dec (prior full month)
 
 # ---------- PPP 38 (patient counts) ----------
 ppp=list(csv.reader(open(f"{D}/Production per Patient (30).csv",encoding="utf-8-sig")))
 ph=ppp[0];pccols=[(i,ph[i]) for i in range(len(ph)) if ph[i].endswith('~Patient Count')]
-sepp=[r for r in ppp[1:] if len(r)>2 and r[0].strip()=='2026' and r[1].strip()=='Nov']
+sepp=[r for r in ppp[1:] if len(r)>2 and r[0].strip()=='2026' and r[1].strip()=='Dec']
 patients={}
 for r in sepp:
     for i,h in pccols:
@@ -103,7 +103,7 @@ for row in dr:
 # ---------- New Patients 81 (Sept) ----------
 npd={}
 for r in list(csv.reader(open(f"{D}/New Patients all offices (29).csv")))[1:]:
-    if len(r)<3 or r[1].strip()!='Nov':continue
+    if len(r)<3 or r[1].strip()!='Dec':continue
     c=LNAME.get(r[0].strip())
     if c:npd[c]=int(r[2])
 
@@ -140,7 +140,7 @@ if _unmapped:
 # ---------- carry: constants/futureMonths/providerSchedule from current data.ts;
 #            ytd base + roster + location stock from FROZEN August (so daily re-run never double-counts) ----------
 src=open(f"{ROOT}/lib/data.ts").read()
-base=open(f"{ROOT}/lib/months/2026-10.ts").read()
+base=open(f"{ROOT}/lib/months/2026-11.ts").read()
 # carry_head = everything before PERIOD_INFO, minus the trailing period-header comment block
 _ch=src[:src.index('export const PERIOD_INFO')].rstrip().split('\n')
 while _ch and _ch[-1].lstrip().startswith('//'): _ch.pop()
@@ -282,23 +282,23 @@ for r in dh[1:]:
 
 REMAIN=sum(sched.values())
 
-header=f"""// November 2026 — BD{BD} of {TOTAL_BD} FINAL (month complete 11/30; Nov 2026 = 19 biz days: 21 weekdays − Thanksgiving Thu 11/26 + Fri 11/27).
-// October 2026 FINAL frozen at lib/months/2026-10.ts (prod $2,964,078 · coll $1,409,485 · 663 NP).
-// Production: ALL 8 locations = ProviderTotals (35) (11/01–11/30 FINAL, Providers: All included) GROSS Procedure Charges
-//   ${PT_GRAND:,.0f}, split to location by FRESH Nov P/C-Summary(12) per-provider weights (11/30, ties to PT grand).
-//   King + Osbourne unified on GROSS. Vong (PB), Wofford (HNK), Burton (OSB) in Nov P/C — no manual mapping. ORG production ${ORG_PROD:,}.
-// COLLECTIONS = DepositSlip (68) 11/01–11/30 FINAL by location (source of truth). Org ${ORG_COLL:,}.
-// PPP (30) patient counts FINAL (11/30). NP (29) FINAL (11/30). Hours = Time Clock 11/01–11/30 (final).
-// Providers: full roster = ProviderTotals gross (incl King/OSB). ytd base/roster/location-stock from FROZEN 2026-10.ts.
-// AR = AgedReceivables (36) as of 11/30 (org = sum of 8 locs). DH schedule = (19, CARRIED — month over). Phones = Mango Nov FINAL (11/30). Recare 11/30 (FRESH, grand 15,978). P/C weights (12) FRESH 11/30. Goals carried. [FINAL — ready to freeze]
+header=f"""// December 2026 — BD{BD} of {TOTAL_BD} (Dec 2026 = 20 biz days: 23 weekdays − closed 12/24, 12/25, 12/31).
+// November 2026 FINAL frozen at lib/months/2026-11.ts (prod $2,736,804 · coll $1,393,037 · 656 NP).
+// Production: ALL 8 locations = ProviderTotals (NN) (12/01–MM/DD, Providers: All included) GROSS Procedure Charges
+//   ${PT_GRAND:,.0f}, split to location by Dec P/C-Summary(NN) per-provider weights (ties to PT grand).
+//   King + Osbourne unified on GROSS. New hires map via Dec P/C; add to NEWPROV_LOC if they hit PT before P/C. ORG production ${ORG_PROD:,}.
+// COLLECTIONS = DepositSlip (NN) 12/01–MM/DD MTD by location (source of truth). Org ${ORG_COLL:,}.
+// PPP (NN) patient counts. NP (NN). Hours = Time Clock 12/01–MM/DD.
+// Providers: full roster = ProviderTotals gross (incl King/OSB). ytd base/roster/location-stock from FROZEN 2026-11.ts.
+// AR = AgedReceivables (NN). DH schedule = (NN). Phones = Mango Dec MTD. Recare carried 11/30. Goals carried.
 """
 
 out=[]
 out.append(carry_head.rstrip()+"\n\n")
 out.append(header)
 out.append("export const PERIOD_INFO = {\n")
-out.append("  label:          'November 2026',\n  dataAsOf:       'Nov 30',\n  totalBizDays:   %d,\n  daysComplete:   %d,\n  daysRemaining:  %d,\n}\n\n"%(TOTAL_BD,BD,TOTAL_BD-BD))
-out.append("export const DEMO_DATA = {\n  period: 'November 2026',\n  org: {\n")
+out.append("  label:          'December 2026',\n  dataAsOf:       'Dec 1',\n  totalBizDays:   %d,\n  daysComplete:   %d,\n  daysRemaining:  %d,\n}\n\n"%(TOTAL_BD,BD,TOTAL_BD-BD))
+out.append("export const DEMO_DATA = {\n  period: 'December 2026',\n  org: {\n")
 out.append(f"    production:      {ORG_PROD},\n    productionGoal:  3237500,\n    collections:     {ORG_COLL},\n    collectionsGoal: 1505000,\n")
 out.append(f"    newPatients:     {ORG_NP},\n    activePatients:  2531,\n    phoneAnswerRate: {ORG_PHONE},\n    hygieneRecare:   95.3,\n    suppliesPct:     0,\n  }},\n\n")
 out.append(f"  asOf: {{ phones: '{ASOF_PHONES}', supplies: '{ASOF_SUPPLIES}', activeHygiene: '{ASOF_HYGIENE}' }},\n\n")
@@ -312,14 +312,14 @@ out.append(f"    buckets: {{ d0_30: {org_b['d0_30']}, d31_60: {org_b['d31_60']},
 out.append(f"    pcts:    {{ d0_30: {opct(org.get('g0',0))}, d31_60: {opct(org.get('g31',0))}, d61_90: {opct(org.get('g61',0))}, d90plus: {opct(org.get('g90',0))} }},\n")
 out.append(f"    arToProdRatio: {round(org_net/2964078,2)},\n    locations: [\n"+"\n".join(arrow(c) for c in LORDER if c in arloc)+"\n    ],\n  },\n}\n\n")
 # SCHEDULE_DATA
-out.append("export const SCHEDULE_DATA = {\n  asOf: 'November 30, 2026',\n\n  remainingThisMonth: {\n")
+out.append("export const SCHEDULE_DATA = {\n  asOf: 'December 1, 2026',\n\n  remainingThisMonth: {\n")
 out.append(f"    daysRemaining:  {TOTAL_BD-BD},\n    scheduledTotal: {REMAIN},\n    mtdGross:       {ORG_PROD},\n    monthlyGoal:    3237500,\n    locations: [\n")
 out.append("\n".join(remrow(c) for c in ['LKW','PB','PR','LT','HNS','HNR','OSB','HNK'])+"\n    ],\n  },\n\n")
 out.append(fm.rstrip()+"\n\n")
 out.append("  "+ps_block.strip()+"\n  ],\n}\n\n")
 # leaderboard = MTD
 out.append("// ─── DAILY LEADERBOARD — November MTD gross (no single-day baseline yet at BD%d) ──\n"%BD)
-out.append("export const DAILY_LEADERBOARD = {\n  date:      'November (FINAL)',\n  dateShort: 'Nov final',\n  doctors: [\n")
+out.append("export const DAILY_LEADERBOARD = {\n  date:      'December (thru 12/1)',\n  dateShort: 'Dec MTD',\n  doctors: [\n")
 out.append("\n".join(f"    {{ name:{esc(r['name'])}, locationCode:'{r['loc']}', dailyProd:{r['g']} }}," for r in docs if r['g']>0)+"\n  ],\n")
 out.append("  hygienists: [\n"+"\n".join(f"    {{ name:{esc(r['name'])}, locationCode:'{r['loc']}', dailyProd:{r['g']} }}," for r in hygs if r['g']>0)+"\n  ],\n}\n\n")
 out.append("export const REMAINING_SCHEDULE_BY_PROVIDER: Record<string, number> = {\n")
