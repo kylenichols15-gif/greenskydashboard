@@ -12,6 +12,7 @@ import jul2026 from './months/2026-07'
 import aug2026 from './months/2026-08'
 import sep2026 from './months/2026-09'
 import oct2026 from './months/2026-10'
+import nov2026 from './months/2026-11'
 
 export const HISTORICAL_MONTHS: MonthSnapshot[] = [
   jan2026,
@@ -24,6 +25,7 @@ export const HISTORICAL_MONTHS: MonthSnapshot[] = [
   aug2026,
   sep2026,
   oct2026,
+  nov2026,
 ]
 
 export const LATEST_MONTH = HISTORICAL_MONTHS[HISTORICAL_MONTHS.length - 1]
