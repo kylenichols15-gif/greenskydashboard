@@ -71,12 +71,12 @@ export const BENCHMARKS = {
 // November 2026 — BD19 of 19 FINAL (month complete 11/30; Nov 2026 = 19 biz days: 21 weekdays − Thanksgiving Thu 11/26 + Fri 11/27).
 // October 2026 FINAL frozen at lib/months/2026-10.ts (prod $2,964,078 · coll $1,409,485 · 663 NP).
 // Production: ALL 8 locations = ProviderTotals (35) (11/01–11/30 FINAL, Providers: All included) GROSS Procedure Charges
-//   $2,736,804, split to location by Nov P/C-Summary(11) per-provider weights, CARRIED 11/13 (ties to PT grand).
-//   King + Osbourne unified on GROSS. Vong (PB) + Wofford (HNK) in Nov P/C — no manual mapping. ORG production $2,736,805.
+//   $2,736,804, split to location by FRESH Nov P/C-Summary(12) per-provider weights (11/30, ties to PT grand).
+//   King + Osbourne unified on GROSS. Vong (PB), Wofford (HNK), Burton (OSB) in Nov P/C — no manual mapping. ORG production $2,736,804.
 // COLLECTIONS = DepositSlip (68) 11/01–11/30 FINAL by location (source of truth). Org $1,393,037.
 // PPP (30) patient counts FINAL (11/30). NP (29) FINAL (11/30). Hours = Time Clock 11/01–11/30 (final).
 // Providers: full roster = ProviderTotals gross (incl King/OSB). ytd base/roster/location-stock from FROZEN 2026-10.ts.
-// AR = AgedReceivables (36) as of 11/30 (org = sum of 8 locs). DH schedule = (19, CARRIED — month over). Phones = Mango Nov FINAL (11/30). Recare 11/30 (FRESH, grand 15,978). P/C weights (11) still 11/13 — refresh before freeze. Goals carried.
+// AR = AgedReceivables (36) as of 11/30 (org = sum of 8 locs). DH schedule = (19, CARRIED — month over). Phones = Mango Nov FINAL (11/30). Recare 11/30 (FRESH, grand 15,978). P/C weights (12) FRESH 11/30. Goals carried. [FINAL — ready to freeze]
 export const PERIOD_INFO = {
   label:          'November 2026',
   dataAsOf:       'Nov 30',
@@ -88,7 +88,7 @@ export const PERIOD_INFO = {
 export const DEMO_DATA = {
   period: 'November 2026',
   org: {
-    production:      2736805,
+    production:      2736804,
     productionGoal:  3237500,
     collections:     1393037,
     collectionsGoal: 1505000,
@@ -102,13 +102,13 @@ export const DEMO_DATA = {
   asOf: { phones: 'Nov 30', supplies: 'Nov pending (Sep booked)', activeHygiene: 'Nov 30' },
 
   locations: [
-    { code:'LKW', production:734561, collections:343531, collectionRate:46.8, newPatients:145, newPatientsGoal:120, recareRate:0, phoneAnswerRate: 73, activePatients:534, activeHygienePatients:5336, suppliesPct:0, status:'on_pace' },
-    { code:'LT', production:264177, collections:177591, collectionRate:67.2, newPatients:51, newPatientsGoal:80, recareRate:0, phoneAnswerRate: 76, activePatients:421, activeHygienePatients:3032, suppliesPct:0, status:'on_pace' },
-    { code:'HNR', production:191934, collections:128577, collectionRate:67.0, newPatients:82, newPatientsGoal:80, recareRate:0, phoneAnswerRate: 79, activePatients:298, activeHygienePatients:1598, suppliesPct:0, status:'on_pace' },
-    { code:'HNS', production:231402, collections:97606, collectionRate:42.2, newPatients:86, newPatientsGoal:40, recareRate:0, phoneAnswerRate: 68, activePatients:276, activeHygienePatients:656, suppliesPct:0, status:'on_pace' },
-    { code:'HNK', production:112893, collections:53739, collectionRate:47.6, newPatients:47, newPatientsGoal:40, recareRate:0, phoneAnswerRate: 71, activePatients:0, activeHygienePatients:675, suppliesPct:0, status:'watch' },
-    { code:'PB', production:581848, collections:269385, collectionRate:46.3, newPatients:98, newPatientsGoal:120, recareRate:0, phoneAnswerRate: 68, activePatients:389, activeHygienePatients:1039, suppliesPct:0, status:'on_pace' },
-    { code:'PR', production:309676, collections:146502, collectionRate:47.3, newPatients:92, newPatientsGoal:80, recareRate:0, phoneAnswerRate: 49, activePatients:321, activeHygienePatients:692, suppliesPct:0, status:'on_pace' },
+    { code:'LKW', production:738569, collections:343531, collectionRate:46.5, newPatients:145, newPatientsGoal:120, recareRate:0, phoneAnswerRate: 73, activePatients:534, activeHygienePatients:5336, suppliesPct:0, status:'on_pace' },
+    { code:'LT', production:268763, collections:177591, collectionRate:66.1, newPatients:51, newPatientsGoal:80, recareRate:0, phoneAnswerRate: 76, activePatients:421, activeHygienePatients:3032, suppliesPct:0, status:'on_pace' },
+    { code:'HNR', production:195638, collections:128577, collectionRate:65.7, newPatients:82, newPatientsGoal:80, recareRate:0, phoneAnswerRate: 79, activePatients:298, activeHygienePatients:1598, suppliesPct:0, status:'on_pace' },
+    { code:'HNS', production:224207, collections:97606, collectionRate:43.5, newPatients:86, newPatientsGoal:40, recareRate:0, phoneAnswerRate: 68, activePatients:276, activeHygienePatients:656, suppliesPct:0, status:'on_pace' },
+    { code:'HNK', production:107514, collections:53739, collectionRate:50.0, newPatients:47, newPatientsGoal:40, recareRate:0, phoneAnswerRate: 71, activePatients:0, activeHygienePatients:675, suppliesPct:0, status:'watch' },
+    { code:'PB', production:491362, collections:269385, collectionRate:54.8, newPatients:98, newPatientsGoal:120, recareRate:0, phoneAnswerRate: 68, activePatients:389, activeHygienePatients:1039, suppliesPct:0, status:'on_pace' },
+    { code:'PR', production:400437, collections:146502, collectionRate:36.6, newPatients:92, newPatientsGoal:80, recareRate:0, phoneAnswerRate: 49, activePatients:321, activeHygienePatients:692, suppliesPct:0, status:'watch' },
     { code:'OSB', production:310314, collections:176108, collectionRate:56.8, newPatients:55, newPatientsGoal:80, recareRate:0, phoneAnswerRate: 75, activePatients:292, activeHygienePatients:3007, suppliesPct:0, status:'on_pace', isOSB:true },
   ],
 
@@ -204,17 +204,17 @@ export const SCHEDULE_DATA = {
   remainingThisMonth: {
     daysRemaining:  0,
     scheduledTotal: 411214,
-    mtdGross:       2736805,
+    mtdGross:       2736804,
     monthlyGoal:    3237500,
     locations: [
-      { code:'LKW', name:'H&N Lakewood', dentist:0, hygiene:0, total:0, mtdGross:734561, isOSB:false },
-      { code:'PB', name:'Proctor Bardstown', dentist:0, hygiene:0, total:0, mtdGross:581848, isOSB:false },
-      { code:'PR', name:'Proctor Radcliff', dentist:0, hygiene:0, total:0, mtdGross:309676, isOSB:false },
-      { code:'LT', name:'H&N Lincoln Trail', dentist:0, hygiene:0, total:0, mtdGross:264177, isOSB:false },
-      { code:'HNS', name:'H&N Shepherdsville', dentist:0, hygiene:0, total:0, mtdGross:231402, isOSB:false },
-      { code:'HNR', name:'H&N Radcliff', dentist:0, hygiene:0, total:0, mtdGross:191934, isOSB:false },
+      { code:'LKW', name:'H&N Lakewood', dentist:0, hygiene:0, total:0, mtdGross:738569, isOSB:false },
+      { code:'PB', name:'Proctor Bardstown', dentist:0, hygiene:0, total:0, mtdGross:491362, isOSB:false },
+      { code:'PR', name:'Proctor Radcliff', dentist:0, hygiene:0, total:0, mtdGross:400437, isOSB:false },
+      { code:'LT', name:'H&N Lincoln Trail', dentist:0, hygiene:0, total:0, mtdGross:268763, isOSB:false },
+      { code:'HNS', name:'H&N Shepherdsville', dentist:0, hygiene:0, total:0, mtdGross:224207, isOSB:false },
+      { code:'HNR', name:'H&N Radcliff', dentist:0, hygiene:0, total:0, mtdGross:195638, isOSB:false },
       { code:'OSB', name:'Osbourne Family', dentist:0, hygiene:0, total:0, mtdGross:310314, isOSB:true  },
-      { code:'HNK', name:'H&N King', dentist:0, hygiene:0, total:0, mtdGross:112893, isOSB:false },
+      { code:'HNK', name:'H&N King', dentist:0, hygiene:0, total:0, mtdGross:107514, isOSB:false },
     ],
   },
 

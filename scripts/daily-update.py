@@ -46,7 +46,7 @@ for r in pt[12:]:
 PT_GRAND=sum(ptg.values())
 
 # ---------- P/C Summary (3) — used ONLY for per-provider→location split weights (all 8) ----------
-pc=list(csv.reader(open(f"{D}/Production , Collection Summary (11).csv",encoding="utf-8-sig")))
+pc=list(csv.reader(open(f"{D}/Production , Collection Summary (12).csv",encoding="utf-8-sig")))
 hdr=pc[0];pcols=[(i,h) for i,h in enumerate(hdr) if h.endswith('~Production')]
 gtP=[i for i,h in enumerate(hdr) if h=='Grand Total~Production'][0];gtC=gtP+1
 # Build per-provider→location production weights for a given month. FRESH Nov weights are primary; Oct is the
@@ -118,7 +118,7 @@ import collections as C
 A8=set(LORDER)
 # New providers absent from the carried Oct P/C split weights -> assign full gross to their known location.
 # (Without this a new provider's gross would dump to the LKW fallback.) Add new hires here each month.
-NEWPROV_LOC={('burton','leslie'):'OSB'}  # Leslie Burton, new OSB hygienist (in PT 11/30 but not yet in 11/13 P/C weights; remove once fresh P/C includes her)
+NEWPROV_LOC={}  # (Burton retired 11/30 — now in fresh Nov P/C (12), maps to OSB automatically. Add new hires here if they appear in PT before P/C.)
 locgross=C.defaultdict(float)
 _unmapped=[]
 for k,g in ptg.items():
@@ -285,12 +285,12 @@ REMAIN=sum(sched.values())
 header=f"""// November 2026 — BD{BD} of {TOTAL_BD} FINAL (month complete 11/30; Nov 2026 = 19 biz days: 21 weekdays − Thanksgiving Thu 11/26 + Fri 11/27).
 // October 2026 FINAL frozen at lib/months/2026-10.ts (prod $2,964,078 · coll $1,409,485 · 663 NP).
 // Production: ALL 8 locations = ProviderTotals (35) (11/01–11/30 FINAL, Providers: All included) GROSS Procedure Charges
-//   ${PT_GRAND:,.0f}, split to location by Nov P/C-Summary(11) per-provider weights, CARRIED 11/13 (ties to PT grand).
-//   King + Osbourne unified on GROSS. Vong (PB) + Wofford (HNK) in Nov P/C — no manual mapping. ORG production ${ORG_PROD:,}.
+//   ${PT_GRAND:,.0f}, split to location by FRESH Nov P/C-Summary(12) per-provider weights (11/30, ties to PT grand).
+//   King + Osbourne unified on GROSS. Vong (PB), Wofford (HNK), Burton (OSB) in Nov P/C — no manual mapping. ORG production ${ORG_PROD:,}.
 // COLLECTIONS = DepositSlip (68) 11/01–11/30 FINAL by location (source of truth). Org ${ORG_COLL:,}.
 // PPP (30) patient counts FINAL (11/30). NP (29) FINAL (11/30). Hours = Time Clock 11/01–11/30 (final).
 // Providers: full roster = ProviderTotals gross (incl King/OSB). ytd base/roster/location-stock from FROZEN 2026-10.ts.
-// AR = AgedReceivables (36) as of 11/30 (org = sum of 8 locs). DH schedule = (19, CARRIED — month over). Phones = Mango Nov FINAL (11/30). Recare 11/30 (FRESH, grand 15,978). P/C weights (11) still 11/13 — refresh before freeze. Goals carried.
+// AR = AgedReceivables (36) as of 11/30 (org = sum of 8 locs). DH schedule = (19, CARRIED — month over). Phones = Mango Nov FINAL (11/30). Recare 11/30 (FRESH, grand 15,978). P/C weights (12) FRESH 11/30. Goals carried. [FINAL — ready to freeze]
 """
 
 out=[]
