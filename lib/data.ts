@@ -92,7 +92,7 @@ export const DEMO_DATA = {
     productionGoal:  3237500,
     collections:     194440,
     collectionsGoal: 1505000,
-    newPatients:     0,
+    newPatients:     155,
     activePatients:  2531,
     phoneAnswerRate: 69.2,
     hygieneRecare:   95.3,
@@ -102,14 +102,14 @@ export const DEMO_DATA = {
   asOf: { phones: 'Nov 30', supplies: 'Dec pending', activeHygiene: 'Nov 30' },
 
   locations: [
-    { code:'LKW', production:128111, collections:62972, collectionRate:49.2, newPatients:0, newPatientsGoal:120, recareRate:0, phoneAnswerRate: 73, activePatients:534, activeHygienePatients:5336, suppliesPct:0, status:'on_pace' },
-    { code:'LT', production:57899, collections:26241, collectionRate:45.3, newPatients:0, newPatientsGoal:80, recareRate:0, phoneAnswerRate: 76, activePatients:421, activeHygienePatients:3032, suppliesPct:0, status:'on_pace' },
-    { code:'HNR', production:35989, collections:6969, collectionRate:19.4, newPatients:0, newPatientsGoal:80, recareRate:0, phoneAnswerRate: 79, activePatients:298, activeHygienePatients:1598, suppliesPct:0, status:'watch' },
-    { code:'HNS', production:59180, collections:22449, collectionRate:37.9, newPatients:0, newPatientsGoal:40, recareRate:0, phoneAnswerRate: 68, activePatients:276, activeHygienePatients:656, suppliesPct:0, status:'watch' },
-    { code:'HNK', production:15503, collections:10365, collectionRate:66.9, newPatients:0, newPatientsGoal:40, recareRate:0, phoneAnswerRate: 71, activePatients:0, activeHygienePatients:675, suppliesPct:0, status:'watch' },
-    { code:'PB', production:111447, collections:26660, collectionRate:23.9, newPatients:0, newPatientsGoal:120, recareRate:0, phoneAnswerRate: 68, activePatients:389, activeHygienePatients:1039, suppliesPct:0, status:'watch' },
-    { code:'PR', production:80235, collections:15827, collectionRate:19.7, newPatients:0, newPatientsGoal:80, recareRate:0, phoneAnswerRate: 49, activePatients:321, activeHygienePatients:692, suppliesPct:0, status:'watch' },
-    { code:'OSB', production:63954, collections:22957, collectionRate:35.9, newPatients:0, newPatientsGoal:80, recareRate:0, phoneAnswerRate: 75, activePatients:292, activeHygienePatients:3007, suppliesPct:0, status:'watch', isOSB:true },
+    { code:'LKW', production:128111, collections:62972, collectionRate:49.2, newPatients:43, newPatientsGoal:120, recareRate:0, phoneAnswerRate: 73, activePatients:534, activeHygienePatients:5336, suppliesPct:0, status:'on_pace' },
+    { code:'LT', production:57899, collections:26241, collectionRate:45.3, newPatients:9, newPatientsGoal:80, recareRate:0, phoneAnswerRate: 76, activePatients:421, activeHygienePatients:3032, suppliesPct:0, status:'on_pace' },
+    { code:'HNR', production:35989, collections:6969, collectionRate:19.4, newPatients:17, newPatientsGoal:80, recareRate:0, phoneAnswerRate: 79, activePatients:298, activeHygienePatients:1598, suppliesPct:0, status:'watch' },
+    { code:'HNS', production:59180, collections:22449, collectionRate:37.9, newPatients:24, newPatientsGoal:40, recareRate:0, phoneAnswerRate: 68, activePatients:276, activeHygienePatients:656, suppliesPct:0, status:'watch' },
+    { code:'HNK', production:15503, collections:10365, collectionRate:66.9, newPatients:15, newPatientsGoal:40, recareRate:0, phoneAnswerRate: 71, activePatients:0, activeHygienePatients:675, suppliesPct:0, status:'watch' },
+    { code:'PB', production:111447, collections:26660, collectionRate:23.9, newPatients:13, newPatientsGoal:120, recareRate:0, phoneAnswerRate: 68, activePatients:389, activeHygienePatients:1039, suppliesPct:0, status:'watch' },
+    { code:'PR', production:80235, collections:15827, collectionRate:19.7, newPatients:26, newPatientsGoal:80, recareRate:0, phoneAnswerRate: 49, activePatients:321, activeHygienePatients:692, suppliesPct:0, status:'watch' },
+    { code:'OSB', production:63954, collections:22957, collectionRate:35.9, newPatients:8, newPatientsGoal:80, recareRate:0, phoneAnswerRate: 75, activePatients:292, activeHygienePatients:3007, suppliesPct:0, status:'watch', isOSB:true },
   ],
 
   doctors: [
