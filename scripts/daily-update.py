@@ -46,7 +46,7 @@ for r in pt[12:]:
 PT_GRAND=sum(ptg.values())
 
 # ---------- P/C Summary (3) — used ONLY for per-provider→location split weights (all 8) ----------
-pc=list(csv.reader(open(f"{D}/Production , Collection Summary (13).csv",encoding="utf-8-sig")))
+pc=list(csv.reader(open(f"{D}/Production , Collection Summary (14).csv",encoding="utf-8-sig")))
 hdr=pc[0];pcols=[(i,h) for i,h in enumerate(hdr) if h.endswith('~Production')]
 gtP=[i for i,h in enumerate(hdr) if h=='Grand Total~Production'][0];gtC=gtP+1
 # Build per-provider→location production weights for a given month. FRESH Nov weights are primary; Oct is the
