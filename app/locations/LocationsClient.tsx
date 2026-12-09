@@ -72,10 +72,12 @@ export default function LocationsClient({
           const phoneStatus    = getStatusHigh(loc.phoneAnswerRate, BENCHMARKS.phone_answer_rate.target, BENCHMARKS.phone_answer_rate.flagBelow)
           const suppliesStatus = getStatusLow(loc.suppliesPct, BENCHMARKS.supplies_pct.target, BENCHMARKS.supplies_pct.flagAbove)
           const collStatus     = getStatusHigh(Math.min(loc.collectionRate, 99), BENCHMARKS.collections_rate.target, BENCHMARKS.collections_rate.flagBelow)
+          const recareStatus   = getStatusHigh(loc.recareRate, BENCHMARKS.hygiene_recare.target, BENCHMARKS.hygiene_recare.flagBelow)
 
           const phoneC    = { green:'text-green-400', amber:'text-amber-400', red:'text-red-400' }[phoneStatus]
           const suppliesC = { green:'text-green-400', amber:'text-amber-400', red:'text-red-400' }[suppliesStatus]
           const collC     = { green:'text-green-400', amber:'text-amber-400', red:'text-red-400' }[collStatus]
+          const recareC   = { green:'text-green-400', amber:'text-amber-400', red:'text-red-400' }[recareStatus]
 
           return (
             <div key={loc.code} className="bg-white border border-[#d1dce9] rounded-xl overflow-hidden">
@@ -154,10 +156,15 @@ export default function LocationsClient({
                       <div className="text-[#64748b] text-xs">Target &lt;5.5%{data.asOf?.supplies ? ` · as of ${data.asOf.supplies}` : ''}</div>
                     </div>
                   )}
-                  <div className={`rounded-lg border p-3 ${loc.suppliesPct > 0 ? '' : 'col-span-2'} ${phoneStatus === 'red' ? 'bg-red-500/8 border-red-500/20' : phoneStatus === 'amber' ? 'bg-amber-500/8 border-amber-500/20' : 'bg-green-500/8 border-green-500/20'}`}>
+                  <div className={`rounded-lg border p-3 ${phoneStatus === 'red' ? 'bg-red-500/8 border-red-500/20' : phoneStatus === 'amber' ? 'bg-amber-500/8 border-amber-500/20' : 'bg-green-500/8 border-green-500/20'}`}>
                     <div className="text-[#64748b] text-xs">Phone Answer</div>
                     <div className={`font-bold text-lg ${phoneC}`}>{formatPct(loc.phoneAnswerRate)}</div>
                     <div className="text-[#64748b] text-xs">Target &gt;80%</div>
+                  </div>
+                  <div className={`rounded-lg border p-3 ${recareStatus === 'red' ? 'bg-red-500/8 border-red-500/20' : recareStatus === 'amber' ? 'bg-amber-500/8 border-amber-500/20' : 'bg-green-500/8 border-green-500/20'}`}>
+                    <div className="text-[#64748b] text-xs">Hygiene Recare</div>
+                    <div className={`font-bold text-lg ${recareC}`}>{formatPct(loc.recareRate)}</div>
+                    <div className="text-[#64748b] text-xs">Target &gt;85%{data.asOf?.activeHygiene ? ` · as of ${data.asOf.activeHygiene}` : ''}</div>
                   </div>
                 </div>
               </div>

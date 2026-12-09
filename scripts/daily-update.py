@@ -34,6 +34,10 @@ ASOF_HYGIENE='Dec 9'   # active hygiene (recare) patients — location-grouped p
 # Active hygiene patients = 'Active w/ Recare' from the Active Patients in Recare report — LOCATION-GROUPED (deduped;
 # the by-provider version overcounts). 10/30 pull grand total 15,217 (matches report). Refresh when re-pulled:
 RECARE={'LKW':5385,'HNK':689,'LT':3046,'HNR':1622,'HNS':675,'OSB':3060,'PB':1061,'PR':706}
+# '% in Recare' per location from the SAME Active Patients in Recare report (= Active w/ Recare ÷ Patients Seen).
+# Feeds per-location recareRate + org hygieneRecare. Refresh together with RECARE when a new recare report drops.
+RECARE_PCT={'LKW':79,'HNK':76,'LT':85,'HNR':69,'HNS':58,'OSB':84,'PB':44,'PR':46}
+ORG_RECARE=73  # report grand total: 16,184 Active w/ Recare ÷ 22,082 Patients Seen (Active Patients in Recare (5), Dec 9)
 # Monthly new-patient goal per office (Kyle, 10/7). Carried every month until changed.
 NPGOAL={'LKW':120,'PB':120,'PR':80,'HNR':80,'HNS':40,'HNK':40,'LT':80,'OSB':80}
 
@@ -224,7 +228,7 @@ def locrow(c):
     ph=PH[c][3]
     st='watch' if (c in('HNK',) or cr<40) else 'on_pace'
     return (f"    {{ code:'{c}', production:{p}, collections:{cl}, collectionRate:{cr}, newPatients:{npd.get(c,0)}, newPatientsGoal:{NPGOAL.get(c,0)}, "
-            f"recareRate:0, phoneAnswerRate: {ph}, activePatients:{ap}, activeHygienePatients:{ahp}, suppliesPct:{sp}, status:'{st}'{osb} }},")
+            f"recareRate:{RECARE_PCT.get(c,0)}, phoneAnswerRate: {ph}, activePatients:{ap}, activeHygienePatients:{ahp}, suppliesPct:{sp}, status:'{st}'{osb} }},")
 
 # ---------- AR from AgedReceivables 87 ----------
 arloc={};cur=None
@@ -305,7 +309,7 @@ out.append("export const PERIOD_INFO = {\n")
 out.append("  label:          'December 2026',\n  dataAsOf:       'Dec 9',\n  totalBizDays:   %d,\n  daysComplete:   %d,\n  daysRemaining:  %d,\n}\n\n"%(TOTAL_BD,BD,TOTAL_BD-BD))
 out.append("export const DEMO_DATA = {\n  period: 'December 2026',\n  org: {\n")
 out.append(f"    production:      {ORG_PROD},\n    productionGoal:  3237500,\n    collections:     {ORG_COLL},\n    collectionsGoal: 1505000,\n")
-out.append(f"    newPatients:     {ORG_NP},\n    activePatients:  2531,\n    phoneAnswerRate: {ORG_PHONE},\n    hygieneRecare:   95.3,\n    suppliesPct:     0,\n  }},\n\n")
+out.append(f"    newPatients:     {ORG_NP},\n    activePatients:  2531,\n    phoneAnswerRate: {ORG_PHONE},\n    hygieneRecare:   {ORG_RECARE},\n    suppliesPct:     0,\n  }},\n\n")
 out.append(f"  asOf: {{ phones: '{ASOF_PHONES}', supplies: '{ASOF_SUPPLIES}', activeHygiene: '{ASOF_HYGIENE}' }},\n\n")
 out.append("  locations: [\n"+"\n".join(locrow(c) for c in LORDER)+"\n  ],\n\n")
 out.append("  doctors: [\n"+"\n".join(drow(r) for r in docs)+"\n  ],\n\n")
