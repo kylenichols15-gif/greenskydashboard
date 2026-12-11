@@ -28,7 +28,7 @@ A6={'LKW','LT','HNR','HNS','PB','PR'}
 BD=9  # DECEMBER — SET PER DROP (biz days elapsed). Dec biz days: 1,2,3,4,7,8,9,10,11,14,15,16,17,18,21,22,23,28,29,30 (24,25,31 closed).
 TOTAL_BD=20  # December 2026 = 20 biz days: 23 weekdays − closed 12/24, 12/25, 12/31 (Kyle 11/30)
 # 'as of' dates for metrics NOT refreshed daily (bump when you re-pull each):
-ASOF_PHONES='Dec 9'   # Mango answer rate — December MTD paste (Kyle, 12/9)
+ASOF_PHONES='Dec 11'   # Mango answer rate — December MTD paste (Kyle, 12/9)
 ASOF_SUPPLIES='Dec pending'  # supply-cost %: blank until books close each month
 ASOF_HYGIENE='Dec 9'   # active hygiene (recare) patients — location-grouped pull 11/30 (FRESH)
 # Active hygiene patients = 'Active w/ Recare' from the Active Patients in Recare report — LOCATION-GROUPED (deduped;
@@ -112,8 +112,8 @@ for r in list(csv.reader(open(f"{D}/New Patients all offices (34).csv")))[1:]:
     if c:npd[c]=int(r[2])
 
 # ---------- phones (Kyle, Sept MTD ~9/5) ----------
-PH={'HNK':(252,195,57,77),'HNR':(324,256,68,79),'PR':(441,340,101,77),'LKW':(637,505,132,79),
-    'LT':(291,233,58,80),'PB':(499,379,120,76),'OSB':(421,308,113,73),'HNS':(294,204,90,69)}
+PH={'HNK':(312,244,68,78),'HNR':(394,315,79,80),'PR':(531,422,109,79),'LKW':(759,605,154,80),
+    'LT':(376,281,95,75),'PB':(605,465,140,77),'OSB':(515,362,153,70),'HNS':(357,248,109,69)}
 
 # ---------- location GROSS split: PT gross allocated across ALL 8 locations by P/C loc weights ----------
 # ProviderTotals now includes King + Osbourne providers (Providers: All included), so all 8 unify on GROSS

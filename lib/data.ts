@@ -94,22 +94,22 @@ export const DEMO_DATA = {
     collectionsGoal: 1505000,
     newPatients:     322,
     activePatients:  2531,
-    phoneAnswerRate: 76.6,
+    phoneAnswerRate: 76.4,
     hygieneRecare:   73,
     suppliesPct:     0,
   },
 
-  asOf: { phones: 'Dec 9', supplies: 'Dec pending', activeHygiene: 'Dec 9' },
+  asOf: { phones: 'Dec 11', supplies: 'Dec pending', activeHygiene: 'Dec 9' },
 
   locations: [
-    { code:'LKW', production:400785, collections:129334, collectionRate:32.3, newPatients:80, newPatientsGoal:120, recareRate:79, phoneAnswerRate: 79, activePatients:534, activeHygienePatients:5385, suppliesPct:0, status:'watch' },
-    { code:'LT', production:159606, collections:56225, collectionRate:35.2, newPatients:20, newPatientsGoal:80, recareRate:85, phoneAnswerRate: 80, activePatients:421, activeHygienePatients:3046, suppliesPct:0, status:'watch' },
-    { code:'HNR', production:97738, collections:37974, collectionRate:38.9, newPatients:33, newPatientsGoal:80, recareRate:69, phoneAnswerRate: 79, activePatients:298, activeHygienePatients:1622, suppliesPct:0, status:'watch' },
+    { code:'LKW', production:400785, collections:129334, collectionRate:32.3, newPatients:80, newPatientsGoal:120, recareRate:79, phoneAnswerRate: 80, activePatients:534, activeHygienePatients:5385, suppliesPct:0, status:'watch' },
+    { code:'LT', production:159606, collections:56225, collectionRate:35.2, newPatients:20, newPatientsGoal:80, recareRate:85, phoneAnswerRate: 75, activePatients:421, activeHygienePatients:3046, suppliesPct:0, status:'watch' },
+    { code:'HNR', production:97738, collections:37974, collectionRate:38.9, newPatients:33, newPatientsGoal:80, recareRate:69, phoneAnswerRate: 80, activePatients:298, activeHygienePatients:1622, suppliesPct:0, status:'watch' },
     { code:'HNS', production:144438, collections:33591, collectionRate:23.3, newPatients:51, newPatientsGoal:40, recareRate:58, phoneAnswerRate: 69, activePatients:276, activeHygienePatients:675, suppliesPct:0, status:'watch' },
-    { code:'HNK', production:57161, collections:21193, collectionRate:37.1, newPatients:35, newPatientsGoal:40, recareRate:76, phoneAnswerRate: 77, activePatients:0, activeHygienePatients:689, suppliesPct:0, status:'watch' },
-    { code:'PB', production:253339, collections:41058, collectionRate:16.2, newPatients:32, newPatientsGoal:120, recareRate:44, phoneAnswerRate: 76, activePatients:389, activeHygienePatients:1061, suppliesPct:0, status:'watch' },
-    { code:'PR', production:167262, collections:43694, collectionRate:26.1, newPatients:49, newPatientsGoal:80, recareRate:46, phoneAnswerRate: 77, activePatients:321, activeHygienePatients:706, suppliesPct:0, status:'watch' },
-    { code:'OSB', production:145752, collections:43623, collectionRate:29.9, newPatients:22, newPatientsGoal:80, recareRate:84, phoneAnswerRate: 73, activePatients:292, activeHygienePatients:3060, suppliesPct:0, status:'watch', isOSB:true },
+    { code:'HNK', production:57161, collections:21193, collectionRate:37.1, newPatients:35, newPatientsGoal:40, recareRate:76, phoneAnswerRate: 78, activePatients:0, activeHygienePatients:689, suppliesPct:0, status:'watch' },
+    { code:'PB', production:253339, collections:41058, collectionRate:16.2, newPatients:32, newPatientsGoal:120, recareRate:44, phoneAnswerRate: 77, activePatients:389, activeHygienePatients:1061, suppliesPct:0, status:'watch' },
+    { code:'PR', production:167262, collections:43694, collectionRate:26.1, newPatients:49, newPatientsGoal:80, recareRate:46, phoneAnswerRate: 79, activePatients:321, activeHygienePatients:706, suppliesPct:0, status:'watch' },
+    { code:'OSB', production:145752, collections:43623, collectionRate:29.9, newPatients:22, newPatientsGoal:80, recareRate:84, phoneAnswerRate: 70, activePatients:292, activeHygienePatients:3060, suppliesPct:0, status:'watch', isOSB:true },
   ],
 
   doctors: [
@@ -171,14 +171,14 @@ export const DEMO_DATA = {
   ],
 
   phones: [
-    { code:'LKW', totalCalls:637, answered:505, missed:132, answerRate:79, estMissedRevenue:0 },
-    { code:'LT', totalCalls:291, answered:233, missed:58, answerRate:80, estMissedRevenue:0 },
-    { code:'HNR', totalCalls:324, answered:256, missed:68, answerRate:79, estMissedRevenue:0 },
-    { code:'HNS', totalCalls:294, answered:204, missed:90, answerRate:69, estMissedRevenue:0 },
-    { code:'HNK', totalCalls:252, answered:195, missed:57, answerRate:77, estMissedRevenue:0 },
-    { code:'PB', totalCalls:499, answered:379, missed:120, answerRate:76, estMissedRevenue:0 },
-    { code:'PR', totalCalls:441, answered:340, missed:101, answerRate:77, estMissedRevenue:0 },
-    { code:'OSB', totalCalls:421, answered:308, missed:113, answerRate:73, estMissedRevenue:0 },
+    { code:'LKW', totalCalls:759, answered:605, missed:154, answerRate:80, estMissedRevenue:0 },
+    { code:'LT', totalCalls:376, answered:281, missed:95, answerRate:75, estMissedRevenue:0 },
+    { code:'HNR', totalCalls:394, answered:315, missed:79, answerRate:80, estMissedRevenue:0 },
+    { code:'HNS', totalCalls:357, answered:248, missed:109, answerRate:69, estMissedRevenue:0 },
+    { code:'HNK', totalCalls:312, answered:244, missed:68, answerRate:78, estMissedRevenue:0 },
+    { code:'PB', totalCalls:605, answered:465, missed:140, answerRate:77, estMissedRevenue:0 },
+    { code:'PR', totalCalls:531, answered:422, missed:109, answerRate:79, estMissedRevenue:0 },
+    { code:'OSB', totalCalls:515, answered:362, missed:153, answerRate:70, estMissedRevenue:0 },
   ],
 
   ar: {
