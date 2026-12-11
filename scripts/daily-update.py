@@ -94,7 +94,7 @@ for r in tc[1:]:
 
 # ---------- DepositSlip 26 (MTD collections by location) ----------
 coll={}
-dr=csv.reader(open(f"{D}/DepositSlip (78).csv",encoding="utf-8-sig"));seen=False  # HELD @ 12/09 full MTD: (80)/(81) on 12/11 drop were Lincoln-Trail-ONLY, not all-8. Re-point when a full 8-loc slip arrives.
+dr=csv.reader(open(f"{D}/DepositSlip (83).csv",encoding="utf-8-sig"));seen=False  # 12/01-12/11 MTD cash (full 8-loc, verified); (82)=12/11 single-day all-8 companion
 for row in dr:
     if not row or len(row)<12:continue
     if row[0].strip().startswith("Transaction Date"):seen=True;continue
