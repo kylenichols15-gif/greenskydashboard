@@ -25,7 +25,7 @@ LNAME={'Harvey and Nichols Family Dentistry':'LKW','Harvey and Nichols King':'HN
 LORDER=['LKW','LT','HNR','HNS','HNK','PB','PR','OSB']
 LNAME_DISP={'LKW':'H&N Lakewood','LT':'H&N Lincoln Trail','HNR':'H&N Radcliff','HNS':'H&N Shepherdsville','HNK':'H&N King','PB':'Proctor Bardstown','PR':'Proctor Radcliff','OSB':'Osbourne Family'}
 A6={'LKW','LT','HNR','HNS','PB','PR'}
-BD=11  # DECEMBER — SET PER DROP (biz days elapsed). Dec biz days: 1,2,3,4,7,8,9,10,11,14,15,16,17,18,21,22,23,28,29,30 (24,25,31 closed).
+BD=12  # DECEMBER — SET PER DROP (biz days elapsed). Dec biz days: 1,2,3,4,7,8,9,10,11,14,15,16,17,18,21,22,23,28,29,30 (24,25,31 closed).
 TOTAL_BD=20  # December 2026 = 20 biz days: 23 weekdays − closed 12/24, 12/25, 12/31 (Kyle 11/30)
 # 'as of' dates for metrics NOT refreshed daily (bump when you re-pull each):
 ASOF_PHONES='Dec 15'   # Mango answer rate — December MTD paste (Kyle, 12/9)
@@ -42,7 +42,7 @@ ORG_RECARE=73  # report grand total: 16,184 Active w/ Recare ÷ 22,082 Patients 
 NPGOAL={'LKW':120,'PB':120,'PR':80,'HNR':80,'HNS':40,'HNK':40,'LT':80,'OSB':80}
 
 # ---------- ProviderTotals 9/8 ----------
-pt=list(csv.reader(open(f"{D}/ProviderTotals (42).csv",encoding="utf-8-sig")))  # 12/01-12/15 MTD, All providers incl King+OSB
+pt=list(csv.reader(open(f"{D}/ProviderTotals (43).csv",encoding="utf-8-sig")))  # 12/01-12/16 MTD, All providers incl King+OSB
 ptg={};ptc={};pta={}  # pta = ADJUSTED production = "Production Total" col 5 (gross − charge/credit adj); per Tiffany 11/18
 for r in pt[12:]:
     if not r or not r[0].strip() or r[0].strip()=='Provider Totals':continue
@@ -84,7 +84,7 @@ for r in sepp:
             except:pass
 
 # ---------- Timeclock 9/8 ----------
-tc=list(csv.reader(open(f"{D}/Time clock summary 12-01-2026 - 12-15-2026.csv")))
+tc=list(csv.reader(open(f"{D}/Time clock summary 12-01-2026 - 12-16-2026.csv")))
 hours={}
 for r in tc[1:]:
     if len(r)<5:continue
@@ -94,7 +94,7 @@ for r in tc[1:]:
 
 # ---------- DepositSlip 26 (MTD collections by location) ----------
 coll={}
-dr=csv.reader(open(f"{D}/DepositSlip (84).csv",encoding="utf-8-sig"));seen=False  # 12/01-12/15 MTD cash (full 8-loc, verified); (85)=12/15 single-day companion
+dr=csv.reader(open(f"{D}/DepositSlip (86).csv",encoding="utf-8-sig"));seen=False  # 12/01-12/16 MTD cash (full 8-loc, verified: $759,306.89); (87)=12/16 single-day companion
 for row in dr:
     if not row or len(row)<12:continue
     if row[0].strip().startswith("Transaction Date"):seen=True;continue
@@ -230,20 +230,22 @@ def locrow(c):
     return (f"    {{ code:'{c}', production:{p}, collections:{cl}, collectionRate:{cr}, newPatients:{npd.get(c,0)}, newPatientsGoal:{NPGOAL.get(c,0)}, "
             f"recareRate:{RECARE_PCT.get(c,0)}, phoneAnswerRate: {ph}, activePatients:{ap}, activeHygienePatients:{ahp}, suppliesPct:{sp}, status:'{st}'{osb} }},")
 
-# ---------- AR from AgedReceivables 87 ----------
-arloc={};cur=None
-for l in open(f"{D}/AgedReceivables (43).csv",encoding='utf-8'):
-    m=re.match(r'^(.*?) - Location Aged Totals',l)
-    if m:cur=LNAME.get(m.group(1).strip());arloc[cur]={} if cur else None;continue
-    if l.startswith('HNDShep - Summary'):cur='ORG';arloc['ORG']={};continue
-    if cur is None or not l.strip():continue
-    cells=next(csv.reader([l]))
-    if not cells or not cells[0].strip():continue
-    k0=cells[0].replace(',','').strip();d=arloc[cur]
-    if k0.startswith('Total Balance') and 'g0' not in d and len(cells)>=8:
-        d['g0'],d['g31'],d['g61'],d['g90'],d['gtot']=[num(x) for x in cells[1:6]];d['net']=num(cells[7])
-    elif k0.startswith('Insurance Portion') and 'ins' not in d and len(cells)>=6:d['ins']=num(cells[5])
-    elif k0.startswith('Guarantor Portion') and 'guar' not in d and len(cells)>=6:d['guar']=num(cells[5])
+# ---------- AR from AgedReceivables flat per-location table (new "Aged Receivables - Location" format, 12/17+) ----------
+# Cols: Location, [0-30:Total,Guar,PrimIns,SecIns,WriteOff], [31-60:…], [61-90:…], [Over90:…], Aging, Unapplied, Balance
+#   bucket Totals @1,6,11,16 ; Guar @2,7,12,17 ; PrimIns @3,8,13,18 ; SecIns @4,9,14,19 ; Aging @21 ; Balance @23.
+# gtot=Aging (gross incl write-off, same convention as old Total Balance); net=Balance (Aging − unapplied credits);
+# ins=Prim+Sec across all 4 buckets (ties to old Insurance Portion total). Org row synthesized by summing 8 locs.
+arloc={}
+_ar=list(csv.reader(open(f"{D}/AgedReceivables_2026-12-17.csv",encoding='utf-8-sig')))
+_arh=next(i for i,r in enumerate(_ar) if r and r[0].strip()=='Location')
+for r in _ar[_arh+1:]:
+    if not r or not r[0].strip() or r[0].strip().lower().startswith('grand'):continue
+    c=LNAME.get(r[0].strip())
+    if not c:continue
+    v=[num(x) for x in r]
+    ins=v[3]+v[4]+v[8]+v[9]+v[13]+v[14]+v[18]+v[19]
+    guar=v[2]+v[7]+v[12]+v[17]
+    arloc[c]=dict(g0=v[1],g31=v[6],g61=v[11],g90=v[16],gtot=v[21],net=v[23],ins=ins,guar=guar)
 # trailing production (Aug) per loc for arToProd
 augprod={c:num(augloc_field(c,'production')) for c in LORDER}
 def arrow(c):
@@ -306,7 +308,7 @@ out=[]
 out.append(carry_head.rstrip()+"\n\n")
 out.append(header)
 out.append("export const PERIOD_INFO = {\n")
-out.append("  label:          'December 2026',\n  dataAsOf:       'Dec 15',\n  totalBizDays:   %d,\n  daysComplete:   %d,\n  daysRemaining:  %d,\n}\n\n"%(TOTAL_BD,BD,TOTAL_BD-BD))
+out.append("  label:          'December 2026',\n  dataAsOf:       'Dec 16',\n  totalBizDays:   %d,\n  daysComplete:   %d,\n  daysRemaining:  %d,\n}\n\n"%(TOTAL_BD,BD,TOTAL_BD-BD))
 out.append("export const DEMO_DATA = {\n  period: 'December 2026',\n  org: {\n")
 out.append(f"    production:      {ORG_PROD},\n    productionGoal:  3237500,\n    collections:     {ORG_COLL},\n    collectionsGoal: 1505000,\n")
 out.append(f"    newPatients:     {ORG_NP},\n    activePatients:  2531,\n    phoneAnswerRate: {ORG_PHONE},\n    hygieneRecare:   {ORG_RECARE},\n    suppliesPct:     0,\n  }},\n\n")
@@ -315,20 +317,20 @@ out.append("  locations: [\n"+"\n".join(locrow(c) for c in LORDER)+"\n  ],\n\n")
 out.append("  doctors: [\n"+"\n".join(drow(r) for r in docs)+"\n  ],\n\n")
 out.append("  hygienists: [\n"+"\n".join(hrow(r) for r in hygs)+"\n  ],\n\n")
 out.append("  phones: [\n"+"\n".join(phrow(c) for c in LORDER)+"\n  ],\n\n")
-out.append("  ar: {\n    asOf: '12/15/2026',\n")
+out.append("  ar: {\n    asOf: '12/16/2026',\n")
 out.append(f"    healthScore: {round(org_b['d0_30']/org_net*100) if org_net else 0},\n    total: {org_net},\n")
 out.append(f"    buckets: {{ d0_30: {org_b['d0_30']}, d31_60: {org_b['d31_60']}, d61_90: {org_b['d61_90']}, d90plus: {org_b['d90plus']} }},\n")
 out.append(f"    pcts:    {{ d0_30: {opct(org.get('g0',0))}, d31_60: {opct(org.get('g31',0))}, d61_90: {opct(org.get('g61',0))}, d90plus: {opct(org.get('g90',0))} }},\n")
 out.append(f"    arToProdRatio: {round(org_net/2964078,2)},\n    locations: [\n"+"\n".join(arrow(c) for c in LORDER if c in arloc)+"\n    ],\n  },\n}\n\n")
 # SCHEDULE_DATA
-out.append("export const SCHEDULE_DATA = {\n  asOf: 'December 15, 2026',\n\n  remainingThisMonth: {\n")
+out.append("export const SCHEDULE_DATA = {\n  asOf: 'December 16, 2026',\n\n  remainingThisMonth: {\n")
 out.append(f"    daysRemaining:  {TOTAL_BD-BD},\n    scheduledTotal: {REMAIN},\n    mtdGross:       {ORG_PROD},\n    monthlyGoal:    3237500,\n    locations: [\n")
 out.append("\n".join(remrow(c) for c in ['LKW','PB','PR','LT','HNS','HNR','OSB','HNK'])+"\n    ],\n  },\n\n")
 out.append(fm.rstrip()+"\n\n")
 out.append("  "+ps_block.strip()+"\n  ],\n}\n\n")
 # leaderboard = MTD
 out.append("// ─── DAILY LEADERBOARD — November MTD gross (no single-day baseline yet at BD%d) ──\n"%BD)
-out.append("export const DAILY_LEADERBOARD = {\n  date:      'December (thru 12/15)',\n  dateShort: 'Dec MTD',\n  doctors: [\n")
+out.append("export const DAILY_LEADERBOARD = {\n  date:      'December (thru 12/16)',\n  dateShort: 'Dec MTD',\n  doctors: [\n")
 out.append("\n".join(f"    {{ name:{esc(r['name'])}, locationCode:'{r['loc']}', dailyProd:{r['g']} }}," for r in docs if r['g']>0)+"\n  ],\n")
 out.append("  hygienists: [\n"+"\n".join(f"    {{ name:{esc(r['name'])}, locationCode:'{r['loc']}', dailyProd:{r['g']} }}," for r in hygs if r['g']>0)+"\n  ],\n}\n\n")
 out.append("export const REMAINING_SCHEDULE_BY_PROVIDER: Record<string, number> = {\n")
