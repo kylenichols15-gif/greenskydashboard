@@ -697,7 +697,7 @@ function ARTab({ initialAR }: { initialAR: { asOf: string; healthScore: number; 
           <tbody>
             {locs.map(loc => (
               <tr key={loc.code} className="border-b border-[#d1dce9]/50">
-                <td className="px-2 py-1 font-bold text-[#2563eb]">{loc.code}{loc.isOSB && <span className="ml-1 text-amber-400 text-[10px]">ALT</span>}</td>
+                <td className="px-2 py-1 font-bold text-[#2563eb]">{loc.code}</td>
                 {(['d0_30', 'd31_60', 'd61_90', 'd90plus', 'insuranceAR', 'patientAR'] as const).map(f => (
                   <td key={f} className="px-2 py-1">
                     <input type="number" className="w-24 bg-[#f1f5fb] border border-[#d1dce9] rounded px-2 py-1 text-[#0f172a] focus:outline-none focus:border-[#2563eb]"

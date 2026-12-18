@@ -494,7 +494,6 @@ function ProviderScheduleSection({
                     style={isActive ? { backgroundColor: color, borderColor: color } : {}}
                   >
                     {shortName(doc.name)}
-                    {doc.isOSB && <span className="ml-1 opacity-70">●</span>}
                   </button>
                 )
               })}
@@ -516,7 +515,6 @@ function ProviderScheduleSection({
                     style={isActive ? { backgroundColor: color, borderColor: color } : {}}
                   >
                     {shortName(hyg.name)}
-                    {hyg.isOSB && <span className="ml-1 opacity-70">●</span>}
                   </button>
                 )
               })}

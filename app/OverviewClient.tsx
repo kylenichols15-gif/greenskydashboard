@@ -2,11 +2,9 @@
 
 import { BENCHMARKS, MONTHLY_GOALS } from '@/lib/data'
 import { useMonth } from '@/lib/contexts/MonthContext'
-import { formatCurrency, formatPct, getStatusHigh, getStatusLow, collectionsVsPaceStatus, pctToGoal } from '@/lib/utils'
-import OSBBadge from '@/components/OSBBadge'
-import DaysLeft from '@/components/DaysLeft'
-import GoalBar from '@/components/GoalBar'
+import { formatCurrency, formatPct, getStatusHigh, getStatusLow, pctToGoal } from '@/lib/utils'
 import PacingBar from '@/components/PacingBar'
+import AttentionStrip from '@/components/AttentionStrip'
 import { computePacing, paceStatusColor } from '@/lib/pacing'
 import type { DashboardData, PeriodData } from '@/lib/types'
 
@@ -30,83 +28,51 @@ const STATUS_VALUE: Record<StatusColor, string> = {
   red:   'text-red-500',
 }
 
-const STATUS_BORDER_T: Record<StatusColor, string> = {
+// ── Pace tokens (4-state, incl. slate for "no goal") for location cards ───────
+type PaceToken = StatusColor | 'slate'
+
+const PACE_FILL: Record<PaceToken, string> = {
+  green: '#10B981',
+  amber: '#F59E0B',
+  red:   '#EF4444',
+  slate: '#94a3b8',
+}
+const PACE_PILL: Record<PaceToken, string> = {
+  green: 'bg-green-100 text-green-700',
+  amber: 'bg-amber-100 text-amber-700',
+  red:   'bg-red-100 text-red-700',
+  slate: 'bg-slate-100 text-slate-600',
+}
+const PACE_VALUE: Record<PaceToken, string> = {
+  green: 'text-green-600',
+  amber: 'text-amber-600',
+  red:   'text-red-500',
+  slate: 'text-[#334155]',
+}
+const PACE_BORDER_T: Record<PaceToken, string> = {
   green: 'border-t-green-500',
   amber: 'border-t-amber-500',
   red:   'border-t-red-500',
+  slate: 'border-t-slate-300',
 }
 
-// ── Hero bar ── tall bar with % label inside, arbitrary target/pace line ──────
-function HeroBar({
-  pct,
-  status,
-  markerPct,
-  markerLabel = 'pace',
-}: {
-  pct:          number
-  status:       StatusColor
-  markerPct:    number
-  markerLabel?: string
-}) {
-  const fillWidth  = Math.min(pct, 100)
-  const markerLeft = Math.min(markerPct, 99)
-  const markerColor = fillWidth >= markerLeft ? 'rgba(255,255,255,0.8)' : '#94a3b8'
-  const labelInside = fillWidth > 18
-
+// Thin progress bar with a vertical tick at month-elapsed % (matches the top PacingBar).
+function PaceMiniBar({ fillPct, elapsedPct, color }: { fillPct: number; elapsedPct: number | null; color: string }) {
+  const fillWidth  = Math.min(Math.max(fillPct, 0), 100)
+  const markerLeft = elapsedPct === null ? null : Math.min(Math.max(elapsedPct, 0), 99)
   return (
-    <div className="relative" style={{ paddingTop: 20 }}>
-      {/* Marker label + caret */}
-      <div
-        className="absolute top-0 flex flex-col items-center"
-        style={{ left: `${markerLeft}%`, transform: 'translateX(-50%)' }}
-      >
-        <span className="text-[9px] font-bold uppercase tracking-wide text-[#94a3b8] leading-none whitespace-nowrap">
-          {markerLabel}
-        </span>
-        <div
-          style={{
-            width: 0, height: 0, marginTop: 2,
-            borderLeft: '3.5px solid transparent',
-            borderRight: '3.5px solid transparent',
-            borderTop: '4px solid #94a3b8',
-          }}
-        />
-      </div>
-
-      {/* Track */}
-      <div className="relative h-10 bg-[#f1f5fb] rounded-xl overflow-hidden">
-        {/* Fill */}
-        <div
-          className="absolute inset-y-0 left-0 rounded-xl"
-          style={{ width: `${fillWidth}%`, backgroundColor: FILL_COLOR[status] }}
-        />
-
-        {/* Pace/target line */}
+    <div className="relative h-3 bg-[#f1f5fb] rounded-full overflow-hidden">
+      <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${fillWidth}%`, backgroundColor: color }} />
+      {markerLeft !== null && (
         <div
           className="absolute inset-y-0"
           style={{
-            left:            `${markerLeft}%`,
-            width:           2.5,
-            transform:       'translateX(-50%)',
-            backgroundColor: markerColor,
-            zIndex:          10,
+            left: `${markerLeft}%`, width: 2, transform: 'translateX(-50%)',
+            backgroundColor: fillWidth >= markerLeft ? 'rgba(255,255,255,0.85)' : '#64748b',
+            boxShadow: '0 0 2px rgba(0,0,0,0.25)', zIndex: 10, borderRadius: 1,
           }}
         />
-
-        {/* % label — inside fill when wide enough, otherwise outside to the right */}
-        {labelInside ? (
-          <div className="absolute inset-0 flex items-center px-4">
-            <span className="text-white text-sm font-black drop-shadow-sm">{pct}%</span>
-          </div>
-        ) : (
-          <div
-            className="absolute inset-y-0 flex items-center"
-            style={{ left: `${fillWidth}%`, paddingLeft: 8 }}
-          >
-            <span className="text-[#64748b] text-sm font-black">{pct}%</span>
-          </div>
-        )}
-      </div>
+      )}
     </div>
   )
 }
@@ -177,17 +143,19 @@ export default function OverviewClient({
 
   const { org, locations } = data
   const { daysComplete, totalBizDays } = period
-  const pacePct = Math.round((daysComplete / totalBizDays) * 100)
 
-  // Org metrics
-  const prodPct      = pctToGoal(org.production,  org.productionGoal)
+  // Org metrics (Production + Collections now live in the PacingBar above — not duplicated here)
   const collPct      = pctToGoal(org.collections, org.collectionsGoal)
-  const prodStatus   = collectionsVsPaceStatus(org.production,  org.productionGoal,  daysComplete, totalBizDays) as StatusColor
-  const collStatus   = collectionsVsPaceStatus(org.collections, org.collectionsGoal, daysComplete, totalBizDays) as StatusColor
+  const orgPacing    = computePacing({ label: period.label, dataAsOf: period.dataAsOf, actual: org.collections, goal: org.collectionsGoal, daysComplete, totalBizDays })
+  const monthElapsed = orgPacing.monthElapsedPct === null ? null : Math.round(orgPacing.monthElapsedPct)
   const phoneStatus  = getStatusHigh(org.phoneAnswerRate, BENCHMARKS.phone_answer_rate.target, BENCHMARKS.phone_answer_rate.flagBelow) as StatusColor
   const suppliesPct  = (org as { suppliesPct?: number }).suppliesPct ?? (locations.reduce((s, l) => s + l.suppliesPct, 0) / locations.length)
   const suppliesHasData = suppliesPct > 0   // 0 = not yet booked (e.g. current month pre-close) → show as no data
   const suppliesStatus = getStatusLow(suppliesPct, BENCHMARKS.supplies_pct.target, BENCHMARKS.supplies_pct.flagAbove) as StatusColor
+  const recareStatus = getStatusHigh(org.hygieneRecare, BENCHMARKS.hygiene_recare.target, BENCHMARKS.hygiene_recare.flagBelow) as StatusColor
+  const arOver90     = data.ar?.pcts?.d90plus ?? 0
+  const arOver90Amt  = data.ar?.buckets?.d90plus ?? 0
+  const arStatus: StatusColor = arOver90 >= 20 ? 'red' : arOver90 >= 15 ? 'amber' : 'green'
 
   // Sorted locations
   const sortedLocs = [...locations].sort((a, b) => {
@@ -200,56 +168,30 @@ export default function OverviewClient({
     <div className="p-6 lg:p-8 max-w-7xl mx-auto">
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-6">
-        <div>
-          <h1 className="text-[#0f172a] text-2xl font-bold">GreenSky Overview</h1>
-          <p className="text-[#64748b] text-sm mt-0.5">
-            {snapshot
-              ? <span className="text-amber-600 font-semibold">▸ {period.label} — Historical</span>
-              : <>{data.period} · Data as of {period.dataAsOf} · {daysComplete} of {totalBizDays} business days</>
-            }
-          </p>
-        </div>
-        <DaysLeft period={period} />
+      <div className="mb-6">
+        <h1 className="text-[#0f172a] text-2xl font-bold">GreenSky Overview</h1>
+        <p className="text-[#64748b] text-sm mt-0.5">
+          {snapshot
+            ? <span className="text-amber-600 font-semibold">▸ {period.label} — Historical</span>
+            : <>{data.period} · {period.daysRemaining} business {period.daysRemaining === 1 ? 'day' : 'days'} left</>
+          }
+        </p>
       </div>
 
       {/* ── MTD Pacing (calendar days elapsed vs % of goal) — above the fold ──── */}
       <PacingBar data={data} period={period} />
 
-      {/* ── Org Metrics ──────────────────────────────────────────────────────── */}
-      <h2 className="text-[#64748b] text-xs font-semibold uppercase tracking-wider mb-3">Org Metrics</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+      {/* ── Needs Attention — ranked, auto-generated from DEO thresholds ──────── */}
+      {!snapshot && <AttentionStrip data={data} period={period} />}
 
-        {/* Production */}
-        <div className="bg-white border border-[#d1dce9] rounded-xl p-5">
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-[#64748b] text-xs font-semibold uppercase tracking-wider">MTD Production</span>
-            <span className={`text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full ${STATUS_PILL[prodStatus]}`}>
-              {prodStatus === 'green' ? 'On Track' : prodStatus === 'amber' ? 'Watch' : 'Critical'}
-            </span>
-          </div>
-          <div className={`text-3xl font-black mb-0.5 ${STATUS_VALUE[prodStatus]}`}>{formatCurrency(org.production)}</div>
-          <div className="text-[#94a3b8] text-xs mb-1">Goal: {formatCurrency(org.productionGoal)}</div>
-          <HeroBar pct={prodPct} status={prodStatus} markerPct={pacePct} />
-        </div>
-
-        {/* Collections */}
-        <div className="bg-white border border-[#d1dce9] rounded-xl p-5">
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-[#64748b] text-xs font-semibold uppercase tracking-wider">MTD Collections</span>
-            <span className={`text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full ${STATUS_PILL[collStatus]}`}>
-              {collStatus === 'green' ? 'On Track' : collStatus === 'amber' ? 'Watch' : 'Critical'}
-            </span>
-          </div>
-          <div className={`text-3xl font-black mb-0.5 ${STATUS_VALUE[collStatus]}`}>{formatCurrency(org.collections)}</div>
-          <div className="text-[#94a3b8] text-xs mb-1">Goal: {formatCurrency(org.collectionsGoal)}</div>
-          <HeroBar pct={collPct} status={collStatus} markerPct={pacePct} />
-        </div>
+      {/* ── Operations (Production + Collections are in the PacingBar above) ───── */}
+      <h2 className="text-[#64748b] text-xs font-semibold uppercase tracking-wider mb-3">Operations</h2>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
 
         {/* Phone Answer Rate */}
-        <div className="bg-white border border-[#d1dce9] rounded-xl p-5">
+        <div className="bg-white border border-[#d1dce9] rounded-xl p-4">
           <div className="flex items-center justify-between mb-1">
-            <span className="text-[#64748b] text-xs font-semibold uppercase tracking-wider">Phone Answer Rate</span>
+            <span className="text-[#64748b] text-xs font-semibold uppercase tracking-wider">Phone Answer</span>
             <span className={`text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full ${STATUS_PILL[phoneStatus]}`}>
               {phoneStatus === 'green' ? 'On Track' : phoneStatus === 'amber' ? 'Watch' : 'Critical'}
             </span>
@@ -263,8 +205,44 @@ export default function OverviewClient({
           />
         </div>
 
+        {/* Hygiene Recare */}
+        <div className="bg-white border border-[#d1dce9] rounded-xl p-4">
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-[#64748b] text-xs font-semibold uppercase tracking-wider">Hygiene Recare</span>
+            <span className={`text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full ${STATUS_PILL[recareStatus]}`}>
+              {recareStatus === 'green' ? 'On Track' : recareStatus === 'amber' ? 'Watch' : 'Critical'}
+            </span>
+          </div>
+          <div className={`text-3xl font-black mb-0.5 ${STATUS_VALUE[recareStatus]}`}>{org.hygieneRecare}%</div>
+          <div className="text-[#94a3b8] text-xs mb-1">Target: ≥{BENCHMARKS.hygiene_recare.target}%</div>
+          <StatBar
+            pct={Math.round(org.hygieneRecare)}
+            status={recareStatus}
+            targetPct={BENCHMARKS.hygiene_recare.target}
+          />
+        </div>
+
+        {/* AR over 90 days */}
+        <div className="bg-white border border-[#d1dce9] rounded-xl p-4">
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-[#64748b] text-xs font-semibold uppercase tracking-wider">AR &gt; 90 Days</span>
+            <span className={`text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full ${STATUS_PILL[arStatus]}`}>
+              {arStatus === 'green' ? 'On Track' : arStatus === 'amber' ? 'Watch' : 'Critical'}
+            </span>
+          </div>
+          <div className={`text-3xl font-black mb-0.5 ${STATUS_VALUE[arStatus]}`}>{arOver90.toFixed(0)}%</div>
+          <div className="text-[#94a3b8] text-xs mb-1">{formatCurrency(arOver90Amt, true)} · target ≤15%</div>
+          <StatBar
+            pct={parseFloat(arOver90.toFixed(1))}
+            status={arStatus}
+            targetPct={15}
+            scaleMax={40}
+            invert
+          />
+        </div>
+
         {/* Supplies % */}
-        <div className="bg-white border border-[#d1dce9] rounded-xl p-5">
+        <div className="bg-white border border-[#d1dce9] rounded-xl p-4">
           <div className="flex items-center justify-between mb-1">
             <span className="text-[#64748b] text-xs font-semibold uppercase tracking-wider">Supplies %</span>
             {suppliesHasData && (
@@ -300,42 +278,32 @@ export default function OverviewClient({
         {sortedLocs.map((loc) => {
           const goalDefined = loc.code in MONTHLY_GOALS
           const goal       = MONTHLY_GOALS[loc.code] ?? 100000
-          const pct        = pctToGoal(loc.collections, goal)
-          const paceStatus = collectionsVsPaceStatus(loc.collections, goal, daysComplete, totalBizDays) as StatusColor
-
-          // Calendar-day pacing pill (additive; does not affect the business-day tick/colors above).
           const locPacing  = computePacing({ label: period.label, dataAsOf: period.dataAsOf, actual: loc.collections, goal, daysComplete, totalBizDays })
-          const paceToken  = paceStatusColor(locPacing.status) as StatusColor | 'slate'
+          const token      = (goalDefined ? paceStatusColor(locPacing.status) : 'slate') as PaceToken
+          const goalPct    = locPacing.goalPct === null ? pctToGoal(loc.collections, goal) : Math.round(locPacing.goalPct)
+          const elapsed    = locPacing.monthElapsedPct === null ? null : Math.round(locPacing.monthElapsedPct)
           const dpts       = locPacing.paceDelta === null ? null : Math.round(locPacing.paceDelta)
-          const pillText   = dpts === null ? null : dpts === 0 ? 'on pace' : `${dpts > 0 ? '+' : ''}${dpts} pts`
+          const pillText   = !goalDefined || dpts === null ? null : dpts === 0 ? 'on pace' : `${dpts > 0 ? '+' : ''}${dpts} pts`
 
           return (
             <div
               key={loc.code}
-              className={`bg-white border border-[#d1dce9] border-t-4 rounded-xl p-4 ${STATUS_BORDER_T[paceStatus]}`}
+              className={`bg-white border border-[#d1dce9] border-t-4 rounded-xl p-4 ${PACE_BORDER_T[token]}`}
             >
               <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[#0f172a] font-bold text-sm">{loc.code}</span>
-                  {loc.isOSB && <OSBBadge />}
-                </div>
-                <span className={`text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded ${STATUS_PILL[paceStatus]}`}>
-                  {paceStatus === 'green' ? 'On Track' : paceStatus === 'amber' ? 'Watch' : 'Critical'}
-                </span>
-              </div>
-              <div className={`text-xl font-black ${STATUS_VALUE[paceStatus]}`}>{formatCurrency(loc.collections, true)}</div>
-              <div className="text-[#94a3b8] text-xs mb-1">of {formatCurrency(goal, true)}</div>
-              <GoalBar pct={pct} height="thick" periodInfo={{ daysComplete, totalBizDays }} />
-              <div className="flex items-center justify-between mt-1">
-                <span className={`text-xs font-bold ${STATUS_VALUE[paceStatus]}`}>{pct}%</span>
-                {goalDefined && pillText && paceToken !== 'slate' && (
-                  <span
-                    className={`text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded ${STATUS_PILL[paceToken as StatusColor]}`}
-                    title={`${pct}% of goal vs ${locPacing.monthElapsedPct === null ? '—' : Math.round(locPacing.monthElapsedPct) + '%'} of month elapsed`}
-                  >
+                <span className="text-[#0f172a] font-bold text-sm">{loc.code}</span>
+                {pillText && (
+                  <span className={`text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full ${PACE_PILL[token]}`}>
                     {pillText}
                   </span>
                 )}
+              </div>
+              <div className={`text-xl font-black ${PACE_VALUE[token]}`}>{formatCurrency(loc.collections, true)}</div>
+              <div className="text-[#94a3b8] text-xs mb-2">of {formatCurrency(goal, true)}</div>
+              <PaceMiniBar fillPct={goalPct} elapsedPct={elapsed} color={PACE_FILL[token]} />
+              <div className="flex items-center justify-between text-xs mt-1.5">
+                <span className="font-semibold text-[#0f172a]">{goalPct}% <span className="text-[#94a3b8] font-normal">of goal</span></span>
+                <span className="text-[#94a3b8]">{elapsed === null ? '—' : `${elapsed}%`} of month</span>
               </div>
             </div>
           )
@@ -345,14 +313,17 @@ export default function OverviewClient({
         <div className="bg-[#eff6ff] border border-[#2563eb]/25 border-t-4 border-t-[#2563eb] rounded-xl p-4">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[#2563eb] font-bold text-sm">ORG TOTAL</span>
-            <span className="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">
+            <span className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
               All
             </span>
           </div>
           <div className="text-xl font-black text-[#2563eb]">{formatCurrency(org.collections, true)}</div>
-          <div className="text-[#94a3b8] text-xs mb-1">of {formatCurrency(org.collectionsGoal, true)}</div>
-          <GoalBar pct={collPct} height="thick" color="#2563eb" periodInfo={{ daysComplete, totalBizDays }} />
-          <div className="text-xs mt-1 font-bold text-[#2563eb]">{collPct}%</div>
+          <div className="text-[#94a3b8] text-xs mb-2">of {formatCurrency(org.collectionsGoal, true)}</div>
+          <PaceMiniBar fillPct={collPct} elapsedPct={monthElapsed} color="#2563eb" />
+          <div className="flex items-center justify-between text-xs mt-1.5">
+            <span className="font-semibold text-[#2563eb]">{collPct}% <span className="text-[#94a3b8] font-normal">of goal</span></span>
+            <span className="text-[#94a3b8]">{monthElapsed === null ? '—' : `${monthElapsed}%`} of month</span>
+          </div>
         </div>
       </div>
     </div>

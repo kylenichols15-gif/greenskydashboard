@@ -1,7 +1,6 @@
 import { formatCurrency, formatPct, getStatusHigh, getStatusLow, collectionsVsPaceStatus, pctToGoal } from '@/lib/utils'
 import { BENCHMARKS, LOCATIONS, MONTHLY_GOALS, PERIOD_INFO } from '@/lib/data'
 import StatusBadge from './StatusBadge'
-import OSBBadge from './OSBBadge'
 import BenchmarkBar from './BenchmarkBar'
 import GoalBar from './GoalBar'
 
@@ -43,13 +42,6 @@ export default function LocationCard({ loc }: { loc: LocationData }) {
 
   return (
     <div className="bg-white border border-[#d1dce9] rounded-lg overflow-hidden">
-      {loc.isOSB && (
-        <div className="bg-amber-500/10 border-b border-amber-500/20 px-4 py-1.5 flex items-center gap-2">
-          <OSBBadge />
-          <span className="text-amber-400/70 text-xs">Manual source — not from Dentrix Ascend</span>
-        </div>
-      )}
-
       <div className="p-5">
         {/* Header */}
         <div className="flex items-start justify-between mb-4">
