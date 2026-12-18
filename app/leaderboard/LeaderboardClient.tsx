@@ -170,7 +170,7 @@ export default function LeaderboardClient() {
         </div>
         <div className="mt-2 inline-flex items-center gap-2 bg-[#0f172a] text-white text-xs font-bold px-3 py-1 rounded-full">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-          {DAILY_LEADERBOARD.dateShort} · who's taking the crown?
+          {DAILY_LEADERBOARD.dateShort} · who&apos;s taking the crown?
         </div>
       </div>
 
@@ -185,7 +185,7 @@ export default function LeaderboardClient() {
       </div>
 
       <p className="text-center text-[11px] text-[#94a3b8] mt-8">
-        Daily gross production (Procedure Charges) · all locations · fresh each morning. Go get 'em. 💪
+        Daily gross production (Procedure Charges) · all locations · fresh each morning. Go get &apos;em. 💪
       </p>
     </div>
   )

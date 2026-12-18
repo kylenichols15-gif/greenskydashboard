@@ -27,9 +27,3 @@ export const HISTORICAL_MONTHS: MonthSnapshot[] = [
   oct2026,
   nov2026,
 ]
-
-export const LATEST_MONTH = HISTORICAL_MONTHS[HISTORICAL_MONTHS.length - 1]
-
-export function getMonthData(key: string): MonthSnapshot | undefined {
-  return HISTORICAL_MONTHS.find(m => m.key === key)
-}

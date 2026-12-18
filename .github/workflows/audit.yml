@@ -1,0 +1,35 @@
+name: Audit
+
+# The "keep improving" loop: every PR and every push to main is gated on the
+# same checks you can run locally with `npm run audit`.
+#   - types:    tsc --noEmit        (no broken types)
+#   - lint:     eslint              (style / obvious mistakes)
+#   - deadcode: knip                (unused files, exports, deps — "what's used vs not")
+#   - test:     vitest              (pacing math + data-integrity tie-outs)
+#   - build:    next build          (the app actually compiles)
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        run: npm run audit:types
+      - name: Lint
+        run: npm run lint
+      - name: Dead-code / unused audit
+        run: npm run audit:deadcode
+      - name: Tests (pacing + data integrity)
+        run: npm run test
+      - name: Build
+        run: npm run build
