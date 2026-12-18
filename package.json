@@ -7,7 +7,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "audit:types": "tsc --noEmit",
+    "audit:deadcode": "knip",
+    "audit:data": "vitest run lib/data-integrity.test.ts",
+    "audit": "npm run audit:types && npm run lint && npm run audit:deadcode && npm run test"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.86.1",
@@ -23,6 +27,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.3",
+    "knip": "^6.56.2",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^2.1.9"
