@@ -6,6 +6,8 @@ import { formatCurrency, formatPct, getStatusHigh, getStatusLow, collectionsVsPa
 import OSBBadge from '@/components/OSBBadge'
 import DaysLeft from '@/components/DaysLeft'
 import GoalBar from '@/components/GoalBar'
+import PacingBar from '@/components/PacingBar'
+import { computePacing, paceStatusColor } from '@/lib/pacing'
 import type { DashboardData, PeriodData } from '@/lib/types'
 
 type StatusColor = 'green' | 'amber' | 'red'
@@ -211,6 +213,9 @@ export default function OverviewClient({
         <DaysLeft period={period} />
       </div>
 
+      {/* ── MTD Pacing (calendar days elapsed vs % of goal) — above the fold ──── */}
+      <PacingBar data={data} period={period} />
+
       {/* ── Org Metrics ──────────────────────────────────────────────────────── */}
       <h2 className="text-[#64748b] text-xs font-semibold uppercase tracking-wider mb-3">Org Metrics</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
@@ -293,9 +298,16 @@ export default function OverviewClient({
       <h2 className="text-[#64748b] text-xs font-semibold uppercase tracking-wider mb-3">Location Scorecard</h2>
       <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3">
         {sortedLocs.map((loc) => {
+          const goalDefined = loc.code in MONTHLY_GOALS
           const goal       = MONTHLY_GOALS[loc.code] ?? 100000
           const pct        = pctToGoal(loc.collections, goal)
           const paceStatus = collectionsVsPaceStatus(loc.collections, goal, daysComplete, totalBizDays) as StatusColor
+
+          // Calendar-day pacing pill (additive; does not affect the business-day tick/colors above).
+          const locPacing  = computePacing({ label: period.label, dataAsOf: period.dataAsOf, actual: loc.collections, goal, daysComplete, totalBizDays })
+          const paceToken  = paceStatusColor(locPacing.status) as StatusColor | 'slate'
+          const dpts       = locPacing.paceDelta === null ? null : Math.round(locPacing.paceDelta)
+          const pillText   = dpts === null ? null : dpts === 0 ? 'on pace' : `${dpts > 0 ? '+' : ''}${dpts} pts`
 
           return (
             <div
@@ -314,7 +326,17 @@ export default function OverviewClient({
               <div className={`text-xl font-black ${STATUS_VALUE[paceStatus]}`}>{formatCurrency(loc.collections, true)}</div>
               <div className="text-[#94a3b8] text-xs mb-1">of {formatCurrency(goal, true)}</div>
               <GoalBar pct={pct} height="thick" periodInfo={{ daysComplete, totalBizDays }} />
-              <div className={`text-xs mt-1 font-bold ${STATUS_VALUE[paceStatus]}`}>{pct}%</div>
+              <div className="flex items-center justify-between mt-1">
+                <span className={`text-xs font-bold ${STATUS_VALUE[paceStatus]}`}>{pct}%</span>
+                {goalDefined && pillText && paceToken !== 'slate' && (
+                  <span
+                    className={`text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded ${STATUS_PILL[paceToken as StatusColor]}`}
+                    title={`${pct}% of goal vs ${locPacing.monthElapsedPct === null ? '—' : Math.round(locPacing.monthElapsedPct) + '%'} of month elapsed`}
+                  >
+                    {pillText}
+                  </span>
+                )}
+              </div>
             </div>
           )
         })}

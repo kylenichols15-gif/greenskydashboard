@@ -1,6 +1,7 @@
 'use client'
 
 import { LOCATIONS, MONTHLY_GOALS } from '@/lib/data'
+import { computePacing } from '@/lib/pacing'
 import { useMonth } from '@/lib/contexts/MonthContext'
 import { formatCurrency, formatPct } from '@/lib/utils'
 import OSBBadge from '@/components/OSBBadge'
@@ -129,6 +130,10 @@ export default function BonusClient({
 
   const paceBarLeft = Math.min((pacePct / BAR_MAX) * 100, 99)
 
+  // Calendar month-elapsed companion (additive; the bars keep their business-day pace markers).
+  const orgPacing    = computePacing({ label, dataAsOf, actual: orgTotal, goal: orgGoal, daysComplete, totalBizDays })
+  const monthElapsed = orgPacing.monthElapsedPct === null ? null : Math.round(orgPacing.monthElapsedPct)
+
   return (
     <div className="p-6 lg:p-8 max-w-7xl mx-auto">
       {/* Header */}
@@ -150,7 +155,11 @@ export default function BonusClient({
               <div className="w-32 h-1.5 bg-[#f1f5fb] rounded-full overflow-hidden">
                 <div className="h-full bg-[#F59E0B] rounded-full" style={{ width: `${pacePct}%` }} />
               </div>
-              <span>{Math.round(pacePct)}%</span>
+              <span>{Math.round(pacePct)}% <span className="text-[#94a3b8] text-xs">biz days</span></span>
+              <span className="text-[#94a3b8]">·</span>
+              <span className="text-[#94a3b8] text-xs">
+                Month elapsed {monthElapsed === null ? '—' : `${monthElapsed}% (${orgPacing.dayOfMonth}/${orgPacing.daysInMonth} days)`}
+              </span>
               <span className="text-[#94a3b8]">·</span>
               <span className="text-[#94a3b8] text-xs">Data as of {dataAsOf}</span>
             </div>

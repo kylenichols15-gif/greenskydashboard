@@ -1,15 +1,30 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { NextRequest } from 'next/server'
-import { DEMO_DATA, BENCHMARKS } from '@/lib/data'
+import { DEMO_DATA, PERIOD_INFO } from '@/lib/data'
+import { computePacing, paceDeltaLabel, type Pacing } from '@/lib/pacing'
+
+function paceLine(name: string, p: Pacing): string {
+  if (!p.hasPacing || p.monthElapsedPct === null) return `${name}: pacing unavailable`
+  const proj = p.projected === null ? '—' : `$${Math.round(p.projected).toLocaleString()}`
+  const projPct = p.projectedPct === null ? '' : ` (${Math.round(p.projectedPct)}% of goal)`
+  return `${name}: ${Math.round(p.goalPct!)}% of goal hit vs ${Math.round(p.monthElapsedPct)}% of month elapsed → ${paceDeltaLabel(p.paceDelta)} (${p.status}); projected month-end ${proj}${projPct}`
+}
 
 function buildSystemPrompt() {
   const { period, org, locations } = DEMO_DATA
+  const collPacing = computePacing({ label: PERIOD_INFO.label, dataAsOf: PERIOD_INFO.dataAsOf, actual: org.collections, goal: org.collectionsGoal, daysComplete: PERIOD_INFO.daysComplete, totalBizDays: PERIOD_INFO.totalBizDays })
+  const prodPacing = computePacing({ label: PERIOD_INFO.label, dataAsOf: PERIOD_INFO.dataAsOf, actual: org.production, goal: org.productionGoal, daysComplete: PERIOD_INFO.daysComplete, totalBizDays: PERIOD_INFO.totalBizDays })
   return `You are the GreenSky Dental executive AI assistant. You have access to current performance data for GreenSky Dental, a 7-location DSO in Kentucky.
 
 CURRENT PERIOD: ${period}
 ORG PRODUCTION: $${org.production.toLocaleString()} vs $${org.productionGoal.toLocaleString()} goal (${Math.round(org.production / org.productionGoal * 100)}% to goal)
 ORG COLLECTIONS: $${org.collections.toLocaleString()} (${Math.round(org.collections / org.production * 100)}% collection rate)
 PHONE ANSWER RATE: ${org.phoneAnswerRate}% (target: 80%)
+
+MTD PACING (data through ${PERIOD_INFO.dataAsOf} · ${collPacing.monthElapsedPct === null ? '—' : Math.round(collPacing.monthElapsedPct)}% of the month elapsed in calendar days, ${PERIOD_INFO.daysComplete} of ${PERIOD_INFO.totalBizDays} business days):
+- ${paceLine('Collections', collPacing)}
+- ${paceLine('Production', prodPacing)}
+When asked "are we on pace?", compare % of goal hit against % of month elapsed (calendar days): ahead if goal% ≥ elapsed%, behind otherwise. paceDelta is in percentage points. Elapsed is based on the data-through date, not today.
 
 LOCATION SUMMARY:
 ${locations.map(l => `${l.code}: $${l.production.toLocaleString()} production, ${l.phoneAnswerRate}% phones, status: ${l.status}`).join('\n')}
