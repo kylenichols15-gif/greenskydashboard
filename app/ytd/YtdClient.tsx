@@ -582,7 +582,6 @@ export default function YtdClient({
                 className={`px-3 py-1 rounded-full text-xs font-semibold border transition-all ${isActive ? 'text-white border-transparent' : 'bg-white text-[#64748b] border-[#d1dce9] hover:text-[#0f172a]'}`}
                 style={isActive ? { backgroundColor: pillColor, borderColor: pillColor } : {}}>
                 {fmtDoc(doc.name)}
-                {doc.isOSB && <span className="ml-1 opacity-70">●</span>}
               </button>
             )
           })}
