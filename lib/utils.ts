@@ -12,14 +12,6 @@ export function formatPct(value: number, decimals = 1): string {
 
 export type StatusLevel = 'green' | 'amber' | 'red'
 
-export function getStatusColor(level: StatusLevel): string {
-  switch (level) {
-    case 'green': return '#10B981'
-    case 'amber': return '#F59E0B'
-    case 'red':   return '#EF4444'
-  }
-}
-
 export function getStatusBg(level: StatusLevel): string {
   switch (level) {
     case 'green': return 'bg-green-50 text-green-700 border-green-200'
@@ -40,13 +32,6 @@ export function getStatusHigh(value: number, target: number, flagBelow: number):
 export function getStatusLow(value: number, target: number, flagAbove: number): StatusLevel {
   if (value <= target) return 'green'
   if (value <= flagAbove) return 'amber'
-  return 'red'
-}
-
-// Legacy — kept for any callers that still need it
-export function locationStatus(status: string): StatusLevel {
-  if (status === 'on_pace') return 'green'
-  if (status === 'behind')  return 'amber'
   return 'red'
 }
 

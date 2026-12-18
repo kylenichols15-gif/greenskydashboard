@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 
 // ─── Doctor/Hygienist Roster (pre-populate bookmarklet form) ─────────────────
 const DOCTORS = [
@@ -384,8 +385,8 @@ export default function SyncClient({ syncKey }: { syncKey: string }) {
         </div>
 
         <div className="flex gap-4">
-          <a href="/admin" className="text-sm text-[#2563eb] hover:underline">← Admin Panel</a>
-          <a href="/" className="text-sm text-[#64748b] hover:underline">Dashboard →</a>
+          <Link href="/admin" className="text-sm text-[#2563eb] hover:underline">← Admin Panel</Link>
+          <Link href="/" className="text-sm text-[#64748b] hover:underline">Dashboard →</Link>
         </div>
 
       </div>

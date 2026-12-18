@@ -68,7 +68,7 @@ export function parseMonthIndex(label: string): number | null {
 }
 
 /** Parse a 4-digit year from a label like "December 2026". Falls back to the current NY year. */
-export function parseYear(label: string): number {
+function parseYear(label: string): number {
   const m = label.match(/\b(20\d{2})\b/)
   if (m) return parseInt(m[1], 10)
   // Fallback: current year in America/New_York.
