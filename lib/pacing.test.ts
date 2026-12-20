@@ -31,7 +31,7 @@ describe('parsing helpers', () => {
   })
 })
 
-describe('computePacing — mid-month (Dec 16 2026, 31-day month)', () => {
+describe('computePacing — mid-month (Dec 16 2026, 12 of 20 office days)', () => {
   const p = computePacing({
     label: 'December 2026',
     dataAsOf: 'Dec 16',
@@ -41,21 +41,22 @@ describe('computePacing — mid-month (Dec 16 2026, 31-day month)', () => {
     totalBizDays: 20,
   })
 
-  it('uses calendar days through the data date for month-elapsed', () => {
-    expect(p.dayOfMonth).toBe(16)
-    expect(p.daysInMonth).toBe(31)
-    expect(p.monthElapsedPct).toBeCloseTo((16 / 31) * 100, 5) // ≈ 51.6%
-  })
-
-  it('returns business-day elapsed as a secondary figure', () => {
+  it('uses office days through the data date for month-elapsed', () => {
+    expect(p.elapsedBasis).toBe('office')
+    expect(p.monthElapsedPct).toBeCloseTo(60, 5) // 12 of 20 office days
     expect(p.businessDaysElapsed).toBe(12)
     expect(p.businessDaysInMonth).toBe(20)
-    expect(p.businessElapsedPct).toBeCloseTo(60, 5)
   })
 
-  it('computes goalPct and paceDelta in points', () => {
+  it('keeps calendar-day elapsed for reference only', () => {
+    expect(p.dayOfMonth).toBe(16)
+    expect(p.daysInMonth).toBe(31)
+    expect(p.calendarElapsedPct).toBeCloseTo((16 / 31) * 100, 5) // ≈ 51.6%
+  })
+
+  it('computes goalPct and paceDelta in points against office days', () => {
     expect(p.goalPct).toBeCloseTo((759_307 / 1_505_000) * 100, 5) // ≈ 50.5%
-    expect(p.paceDelta).toBeCloseTo(p.goalPct! - p.monthElapsedPct!, 5) // ≈ -1.1 pts
+    expect(p.paceDelta).toBeCloseTo(p.goalPct! - 60, 5) // ≈ -9.5 pts
   })
 
   it('classifies a small negative delta as slightly_behind', () => {
@@ -65,15 +66,47 @@ describe('computePacing — mid-month (Dec 16 2026, 31-day month)', () => {
     expect(paceStatusColor(p.status)).toBe('amber')
   })
 
-  it('projects month-end straight-line', () => {
-    expect(p.projected).toBeCloseTo(759_307 / (16 / 31), 2) // ≈ $1.47M
+  it('projects month-end straight-line on office days', () => {
+    expect(p.projected).toBeCloseTo(759_307 / 0.6, 2) // ≈ $1.27M
     expect(p.projectedPct).toBeCloseTo((p.projected! / 1_505_000) * 100, 5)
     expect(p.hasPacing).toBe(true)
   })
 })
 
+describe('computePacing — Chris\'s Dec 20 report (data thru Dec 18, 14 of 20 office days)', () => {
+  const p = computePacing({
+    label: 'December 2026',
+    dataAsOf: 'Dec 18',
+    actual: 70,
+    goal: 100,
+    daysComplete: 14,
+    totalBizDays: 20,
+  })
+
+  it('shows 70% of the month elapsed, not 58% (18 of 31 calendar days)', () => {
+    expect(p.monthElapsedPct).toBeCloseTo(70, 5)
+    expect(Math.round(p.calendarElapsedPct!)).toBe(58)
+    expect(p.paceDelta).toBeCloseTo(0, 5)
+    expect(p.status).toBe('ahead')
+  })
+
+  it('last office day reads 100% even before the last calendar day', () => {
+    const end = computePacing({ label: 'December 2026', dataAsOf: 'Dec 30', actual: 1, goal: 1, daysComplete: 20, totalBizDays: 20 })
+    expect(end.monthElapsedPct).toBe(100)
+  })
+})
+
+describe('computePacing — calendar fallback when office days are missing', () => {
+  it('falls back to calendar days', () => {
+    const p = computePacing({ label: 'December 2026', dataAsOf: 'Dec 16', actual: 50, goal: 100 })
+    expect(p.elapsedBasis).toBe('calendar')
+    expect(p.monthElapsedPct).toBeCloseTo((16 / 31) * 100, 5)
+    expect(p.businessElapsedPct).toBeNull()
+  })
+})
+
 describe('computePacing — status thresholds', () => {
-  const base = { label: 'December 2026', dataAsOf: 'Dec 16', goal: 100 } // elapsed ≈ 51.6%
+  const base = { label: 'December 2026', dataAsOf: 'Dec 16', goal: 100 } // no office days → calendar fallback, elapsed ≈ 51.6%
   it('ahead when goalPct >= monthElapsedPct', () => {
     // actual 60 → goalPct 60 > 51.6
     expect(computePacing({ ...base, actual: 60 }).status).toBe('ahead')

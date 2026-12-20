@@ -119,29 +119,30 @@ export default function PacingBar({ data, period }: { data: DashboardData; perio
   })
 
   const elapsed = round(collPacing.monthElapsedPct)
-  const { dayOfMonth, daysInMonth, businessDaysElapsed, businessDaysInMonth } = collPacing
+  const { elapsedBasis, dayOfMonth, daysInMonth, businessDaysElapsed, businessDaysInMonth } = collPacing
+  const dayCount =
+    elapsedBasis === 'office'
+      ? `${businessDaysElapsed} of ${businessDaysInMonth} office days`
+      : elapsedBasis === 'calendar'
+        ? `${dayOfMonth} of ${daysInMonth} days`
+        : null
 
   return (
     <div className="bg-white border border-[#d1dce9] rounded-xl p-4 sm:p-5 mb-6">
-      {/* Headline: month elapsed */}
+      {/* Headline: month elapsed (office days, same count as the Days Left card) */}
       <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 mb-3">
         <div className="text-[#0f172a] text-sm">
           <span className="font-bold">Month elapsed: </span>
-          {elapsed === null || dayOfMonth === null ? (
+          {elapsed === null || dayCount === null ? (
             <span className="text-[#94a3b8]">—</span>
           ) : (
             <>
               <span className="font-black text-base">{elapsed}%</span>
-              <span className="text-[#64748b]"> ({dayOfMonth} of {daysInMonth} days)</span>
+              <span className="text-[#64748b]"> ({dayCount})</span>
             </>
           )}
           <span className="text-[#94a3b8]"> · data through {period.dataAsOf}</span>
         </div>
-        {businessDaysElapsed !== null && (
-          <div className="text-[#94a3b8] text-xs">
-            {businessDaysElapsed} of {businessDaysInMonth} business days
-          </div>
-        )}
       </div>
 
       {/* Collections first (bonus + goal metric the team watches), then Production */}

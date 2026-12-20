@@ -21,10 +21,10 @@ ORG PRODUCTION: $${org.production.toLocaleString()} vs $${org.productionGoal.toL
 ORG COLLECTIONS: $${org.collections.toLocaleString()} (${Math.round(org.collections / org.production * 100)}% collection rate)
 PHONE ANSWER RATE: ${org.phoneAnswerRate}% (target: 80%)
 
-MTD PACING (data through ${PERIOD_INFO.dataAsOf} · ${collPacing.monthElapsedPct === null ? '—' : Math.round(collPacing.monthElapsedPct)}% of the month elapsed in calendar days, ${PERIOD_INFO.daysComplete} of ${PERIOD_INFO.totalBizDays} business days):
+MTD PACING (data through ${PERIOD_INFO.dataAsOf} · ${collPacing.monthElapsedPct === null ? '—' : Math.round(collPacing.monthElapsedPct)}% of the month elapsed in office days, ${PERIOD_INFO.daysComplete} of ${PERIOD_INFO.totalBizDays}):
 - ${paceLine('Collections', collPacing)}
 - ${paceLine('Production', prodPacing)}
-When asked "are we on pace?", compare % of goal hit against % of month elapsed (calendar days): ahead if goal% ≥ elapsed%, behind otherwise. paceDelta is in percentage points. Elapsed is based on the data-through date, not today.
+When asked "are we on pace?", compare % of goal hit against % of month elapsed (office days): ahead if goal% ≥ elapsed%, behind otherwise. paceDelta is in percentage points. Elapsed is based on the data-through date, not today.
 
 LOCATION SUMMARY:
 ${locations.map(l => `${l.code}: $${l.production.toLocaleString()} production, ${l.phoneAnswerRate}% phones, status: ${l.status}`).join('\n')}

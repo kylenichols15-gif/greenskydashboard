@@ -213,7 +213,7 @@ export default function OverviewClient({
         <DaysLeft period={period} />
       </div>
 
-      {/* ── MTD Pacing (calendar days elapsed vs % of goal) — above the fold ──── */}
+      {/* ── MTD Pacing (office days elapsed vs % of goal) — above the fold ────── */}
       <PacingBar data={data} period={period} />
 
       {/* ── Org Metrics ──────────────────────────────────────────────────────── */}
@@ -303,7 +303,7 @@ export default function OverviewClient({
           const pct        = pctToGoal(loc.collections, goal)
           const paceStatus = collectionsVsPaceStatus(loc.collections, goal, daysComplete, totalBizDays) as StatusColor
 
-          // Calendar-day pacing pill (additive; does not affect the business-day tick/colors above).
+          // Office-day pacing pill (pts vs office days elapsed; card colors above use their own pace status).
           const locPacing  = computePacing({ label: period.label, dataAsOf: period.dataAsOf, actual: loc.collections, goal, daysComplete, totalBizDays })
           const paceToken  = paceStatusColor(locPacing.status) as StatusColor | 'slate'
           const dpts       = locPacing.paceDelta === null ? null : Math.round(locPacing.paceDelta)

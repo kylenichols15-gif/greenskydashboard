@@ -1,16 +1,20 @@
 // Month-to-date pacing helper.
 //
-// Chris (CEO) asked: show what % of the month has gone by *in calendar days* so it can be
-// compared against the % of goal actually hit — telling at a glance whether we're ahead of pace.
+// Chris (CEO) asked: show what % of the month has gone by so it can be compared against the % of
+// goal actually hit — telling at a glance whether we're ahead of pace.
 //
-// Design decisions (see PR):
-//  - CALENDAR days are primary (what Chris asked for). Business-day elapsed is returned too but is
-//    secondary text only; it does NOT replace the existing business-day pace tick/colors elsewhere.
-//  - Elapsed days are based on the LAST DATE THE DATA COVERS (PERIOD_INFO.dataAsOf), never today's
-//    date — the nightly Dentrix pull means today's numbers aren't in yet, so using today would make
-//    us look behind every morning.
+// Design decisions:
+//  - OFFICE days are primary (Chris, Dec 20: "we have completed 14 out of 20 days which should be
+//    70%"). Month elapsed = PERIOD_INFO.daysComplete / PERIOD_INFO.totalBizDays — the same office-day
+//    count the Days Left card and the scorecard pace tick already use (closed days such as 12/24,
+//    12/25, 12/31 are excluded when totalBizDays is set). The first version used calendar days
+//    (18 of 31 = 58%), which disagreed with the rest of the dashboard.
+//  - Calendar days are kept only as a fallback when office-day inputs are missing.
+//  - Elapsed days are based on the LAST DATE THE DATA COVERS (PERIOD_INFO.dataAsOf / daysComplete),
+//    never today's date — the nightly Dentrix pull means today's numbers aren't in yet, so using
+//    today would make us look behind every morning.
 //  - America/New_York is the office time zone; month length is derived from the period's month/year.
-//  - Purely additive: this changes no existing goal math, numbers, or status colors.
+//  - Changes no existing goal math, numbers, or scorecard status colors.
 
 export type PaceStatus = 'ahead' | 'slightly_behind' | 'behind'
 
@@ -34,9 +38,17 @@ export interface Pacing {
   dayOfMonth: number | null
   /** Calendar days in the period's month. */
   daysInMonth: number
-  /** dayOfMonth / daysInMonth * 100, or null if the data date can't be parsed. */
+  /**
+   * % of the month elapsed that pacing compares against. Office days (daysComplete / totalBizDays)
+   * when those inputs are present; otherwise calendar days (dayOfMonth / daysInMonth). Null if
+   * neither can be computed.
+   */
   monthElapsedPct: number | null
-  /** Business-day elapsed % (secondary). Null if business-day inputs are absent. */
+  /** Which basis monthElapsedPct used. */
+  elapsedBasis: 'office' | 'calendar' | null
+  /** Calendar-day elapsed % (dayOfMonth / daysInMonth), kept for reference. */
+  calendarElapsedPct: number | null
+  /** Office-day elapsed %. Null if office-day inputs are absent. */
   businessElapsedPct: number | null
   businessDaysElapsed: number | null
   businessDaysInMonth: number | null
@@ -104,15 +116,21 @@ export function computePacing(input: PacingInput): Pacing {
 
   const rawDay = parseDayOfMonth(dataAsOf)
   const dayOfMonth = rawDay === null ? null : Math.min(rawDay, dim) // clamp to month length
-  const monthElapsedPct =
+  const calendarElapsedPct =
     dayOfMonth === null ? null : (dayOfMonth / dim) * 100
 
-  // Business-day elapsed (secondary text only).
+  // Office-day elapsed — primary basis, matching Days Left and the scorecard pace tick.
   const hasBiz =
     typeof daysComplete === 'number' &&
     typeof totalBizDays === 'number' &&
     totalBizDays > 0
-  const businessElapsedPct = hasBiz ? (daysComplete! / totalBizDays!) * 100 : null
+  const businessElapsedPct = hasBiz
+    ? (Math.min(Math.max(daysComplete!, 0), totalBizDays!) / totalBizDays!) * 100
+    : null
+
+  const monthElapsedPct = businessElapsedPct ?? calendarElapsedPct
+  const elapsedBasis: Pacing['elapsedBasis'] =
+    businessElapsedPct !== null ? 'office' : calendarElapsedPct !== null ? 'calendar' : null
 
   // Goal math — hide pacing entirely when the goal is missing or 0.
   const hasPacing = typeof goal === 'number' && goal > 0
@@ -134,6 +152,8 @@ export function computePacing(input: PacingInput): Pacing {
     dayOfMonth,
     daysInMonth: dim,
     monthElapsedPct,
+    elapsedBasis,
+    calendarElapsedPct,
     businessElapsedPct,
     businessDaysElapsed: hasBiz ? daysComplete! : null,
     businessDaysInMonth: hasBiz ? totalBizDays! : null,
