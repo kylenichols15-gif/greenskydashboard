@@ -354,7 +354,11 @@ out.append("export const DAILY_LEADERBOARD = {\n  date:      'December (thru 12/
 out.append("\n".join(f"    {{ name:{esc(r['name'])}, locationCode:'{r['loc']}', dailyProd:{r['g']} }}," for r in docs if r['g']>0)+"\n  ],\n")
 out.append("  hygienists: [\n"+"\n".join(f"    {{ name:{esc(r['name'])}, locationCode:'{r['loc']}', dailyProd:{r['g']} }}," for r in hygs if r['g']>0)+"\n  ],\n}\n\n")
 out.append("export const REMAINING_SCHEDULE_BY_PROVIDER: Record<string, number> = {\n")
-out.append("\n".join(f"  {esc(augrows[k]['name'])}: {v}," for k,v in sorted(sched.items(),key=lambda x:-x[1]) if v>0 and k in augrows)+"\n}\n")
+# names = frozen roster + SUPPLEMENTAL new hires (roster alone left new doctors without a remaining-schedule figure)
+_names={**{sp['k']:sp['name'] for sp in SUPPLEMENTAL},**{k:r['name'] for k,r in augrows.items()}}
+out.append("\n".join(f"  {esc(_names[k])}: {v}," for k,v in sorted(sched.items(),key=lambda x:-x[1]) if v>0 and k in _names)+"\n}\n")
+_nosched=[(k,v) for k,v in sched.items() if v>0 and k not in _names]
+if _nosched:print("!! Scheduled production with no roster name (in org total, no provider row):",_nosched)
 
 open(f"{ROOT}/lib/data.ts","w").write("".join(out))
 # ---- validation ----
