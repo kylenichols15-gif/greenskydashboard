@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { COOKIE, isValidSession } from '@/lib/auth'
 import { getData, getPeriodInfo } from '@/lib/getData'
 
 function isAuthed(req: NextRequest) {
-  const token = req.cookies.get('admin_token')?.value
-  const correct = process.env.ADMIN_PASSWORD ?? 'greensky2026'
-  return token === correct
+  return isValidSession('admin', req.cookies.get(COOKIE.admin)?.value)
 }
 
 export async function GET(req: NextRequest) {

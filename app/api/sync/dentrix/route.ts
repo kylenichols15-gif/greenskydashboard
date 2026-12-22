@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { checkPassword } from '@/lib/auth'
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -7,9 +8,7 @@ const CORS = {
 }
 
 function isAuthed(req: NextRequest) {
-  const key = req.headers.get('x-sync-key')
-  const correct = process.env.ADMIN_PASSWORD ?? 'greensky2026'
-  return key === correct
+  return checkPassword('admin', req.headers.get('x-sync-key'))
 }
 
 export async function OPTIONS() {

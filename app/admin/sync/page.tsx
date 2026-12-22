@@ -1,12 +1,12 @@
 import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
+import { COOKIE, isValidSession } from '@/lib/auth'
 import SyncClient from './SyncClient'
 
 export default async function SyncPage() {
   const cookieStore = await cookies()
-  const token = cookieStore.get('admin_token')?.value
-  const correct = process.env.ADMIN_PASSWORD ?? 'greensky2026'
-  if (token !== correct) redirect('/login')
+  const syncKey = process.env.ADMIN_PASSWORD
+  if (!syncKey || !isValidSession('admin', cookieStore.get(COOKIE.admin)?.value)) redirect('/admin')
 
-  return <SyncClient syncKey={correct} />
+  return <SyncClient syncKey={syncKey} />
 }
