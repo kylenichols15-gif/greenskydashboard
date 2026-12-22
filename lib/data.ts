@@ -137,8 +137,10 @@ export const DEMO_DATA = {
 
   hygienists: [
     { name:'Keehan, Joshua', locationCode:'PB', grossProd:38608,adjProd:22024,collections:13511,collRate:35.0, hoursWorked:90.87,prodPerHr:242, recareRate:0, patientCount:175, prodPerPatient:221 },
+    { name:'Clemons, Hannah', locationCode:'HNS', grossProd:28143,adjProd:10836,collections:8951,collRate:31.8, hoursWorked:126.3,prodPerHr:86, recareRate:0, patientCount:81, prodPerPatient:347 },
     { name:'Jones, Chad', locationCode:'PR', grossProd:26681,adjProd:9911,collections:12353,collRate:46.3, hoursWorked:93.04,prodPerHr:107, recareRate:0, patientCount:170, prodPerPatient:157 },
     { name:'Logsdon, Megan', locationCode:'HNS', grossProd:18465,adjProd:8356,collections:6447,collRate:34.9, hoursWorked:121.24,prodPerHr:69, recareRate:0, patientCount:121, prodPerPatient:153 },
+    { name:'Burton, Leslie', locationCode:'OSB', grossProd:18063,adjProd:13524,collections:3030,collRate:16.8, hoursWorked:98.2,prodPerHr:138, recareRate:0, patientCount:84, prodPerPatient:215, isOSB:true },
     { name:'Haydon, Kelsey', locationCode:'OSB', grossProd:18043,adjProd:10150,collections:5994,collRate:33.2, hoursWorked:102.02,prodPerHr:99, recareRate:0, patientCount:128, prodPerPatient:141, isOSB:true },
     { name:'Drake, Berlyn', locationCode:'LKW', grossProd:17381,adjProd:13047,collections:4486,collRate:25.8, hoursWorked:99.94,prodPerHr:131, recareRate:0, patientCount:111, prodPerPatient:157 },
     { name:'Ferguson, Amie', locationCode:'LKW', grossProd:16707,adjProd:10825,collections:4926,collRate:29.5, hoursWorked:103.49,prodPerHr:105, recareRate:0, patientCount:130, prodPerPatient:129 },
@@ -358,8 +360,10 @@ export const DAILY_LEADERBOARD = {
   ],
   hygienists: [
     { name:'Keehan, Joshua', locationCode:'PB', dailyProd:38608 },
+    { name:'Clemons, Hannah', locationCode:'HNS', dailyProd:28143 },
     { name:'Jones, Chad', locationCode:'PR', dailyProd:26681 },
     { name:'Logsdon, Megan', locationCode:'HNS', dailyProd:18465 },
+    { name:'Burton, Leslie', locationCode:'OSB', dailyProd:18063 },
     { name:'Haydon, Kelsey', locationCode:'OSB', dailyProd:18043 },
     { name:'Drake, Berlyn', locationCode:'LKW', dailyProd:17381 },
     { name:'Ferguson, Amie', locationCode:'LKW', dailyProd:16707 },

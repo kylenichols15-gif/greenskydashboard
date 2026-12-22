@@ -181,6 +181,8 @@ SUPPLEMENTAL=[
     {'k':('vong','harrison'),  'name':'Vong, Harrison',  'loc':'PB',  'spec':'Dentist',   'osb':False, 'ytd0':0},       # Dr. Harrison Vong, NEW PB dentist (started wk of 11/3; Kyle 11/5)
     {'k':('charek','benjamin'),'name':'Charek, Benjamin','loc':'LKW', 'spec':'Dentist',   'osb':False, 'ytd0':0},       # Dr. Benjamin Charek, NEW LKW dentist (Dec; PT+DH 12/8)
     {'k':('charek','caleigh'), 'name':'Charek, Caleigh', 'loc':'HNK', 'spec':'Hygienist', 'osb':False, 'ytd0':0},       # Caleigh Charek, NEW King hygienist (Dec; PT+DH 12/8)
+    {'k':('clemons','hannah'), 'name':'Clemons, Hannah', 'loc':'HNS', 'spec':'Hygienist', 'osb':False, 'ytd0':15791},   # HNS hygienist (Oct start; confirmed Kyle 12/22). ytd0 = Oct+Nov P/C
+    {'k':('burton','leslie'),  'name':'Burton, Leslie',  'loc':'OSB', 'spec':'Hygienist', 'osb':True,  'ytd0':1584},    # OSB hygienist (Nov start; confirmed Kyle 12/22). ytd0 = Nov P/C
     {'k':('cottrell','caitlin'),'name':'Cottrell, Caitlin','loc':'HNS','spec':'Dentist',  'osb':False, 'ytd0':0},       # Dr. Caitlin Cottrell, NEW Shepherdsville dentist (Dec; PT+DH 12/8)
 ]
 
