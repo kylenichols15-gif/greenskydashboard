@@ -1,6 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { NextRequest } from 'next/server'
 import { DEMO_DATA, PERIOD_INFO } from '@/lib/data'
+import { COOKIE, isValidSession } from '@/lib/auth'
 import { computePacing, paceDeltaLabel, type Pacing } from '@/lib/pacing'
 
 function paceLine(name: string, p: Pacing): string {
@@ -42,6 +43,10 @@ RULES:
 }
 
 export async function POST(req: NextRequest) {
+  // Also enforced in proxy.ts; repeated here because every call spends on the Anthropic key.
+  if (!isValidSession('dashboard', req.cookies.get(COOKIE.dashboard)?.value)) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 })
+  }
   const { messages } = await req.json()
   const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 

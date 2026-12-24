@@ -1,16 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getAuthCookieOptions } from '@/lib/auth'
+import { checkPassword, safeNext, sessionCookie } from '@/lib/auth'
 
+// Target of the plain HTML form on /login.
 export async function POST(req: NextRequest) {
-  const { password } = await req.json()
-  const correctPassword = process.env.DASHBOARD_PASSWORD ?? 'GreenSky2026!'
+  const form = await req.formData().catch(() => null)
+  const next = safeNext(form?.get('next'))
 
-  if (password !== correctPassword) {
-    return NextResponse.json({ error: 'Invalid password' }, { status: 401 })
+  if (!checkPassword('dashboard', form?.get('password'))) {
+    const url = new URL('/login', req.url)
+    url.searchParams.set('error', '1')
+    if (next !== '/') url.searchParams.set('next', next)
+    return NextResponse.redirect(url, 303)
   }
 
-  const res = NextResponse.json({ ok: true })
-  const opts = getAuthCookieOptions()
-  res.cookies.set(opts)
+  const res = NextResponse.redirect(new URL(next, req.url), 303)
+  res.cookies.set(sessionCookie('dashboard'))
   return res
 }
