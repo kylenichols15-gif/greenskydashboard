@@ -421,7 +421,7 @@ export default function DoctorsClient({
         })}
       </div>
       <p className="text-[#94a3b8] text-xs mt-3">
-        Compensation data not shown. Ranked by {sortBy === 'production' ? 'MTD gross production' : 'total collections MTD'}. Pace caret = expected position at {Math.round(pacePct)}% of month. Production goals = 130% of collections goal.
+        Compensation data not shown. Ranked by {sortBy === 'production' ? 'MTD gross production' : 'total collections MTD'}. Pace caret = expected position at {Math.round(pacePct)}% of month. Production goal = collections goal ÷ trailing collection rate (company average for new doctors).
       </p>
     </div>
   )

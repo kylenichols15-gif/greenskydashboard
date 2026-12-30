@@ -19,27 +19,6 @@ export const MONTHLY_PROD_GOALS: Record<string, number> = {
   LKW: 670000, LT: 390000, HNR: 260000, HNS: 200000, HNK: 160000, PB: 687500, PR: 450000, OSB: 420000,
 }
 
-// Individual doctor monthly gross production goals — 130% of DOCTOR_COLL_GOALS (per Kyle 5/21/2026)
-export const PROVIDER_GOALS: Record<string, number> = {
-  'Nichols, Christopher':   195000,
-  "Weathers, L'Cris":      130000,
-  'Proctor, Sarah':         195000,
-  'Ballard, Erin':          117000,
-  'Connolly, Noah':         130000,
-  'Nichols, Patrick':       130000,
-  'Walters, Carrie':         91000,
-  'Skaggs, Ernest':          71500,
-  'Osbourne, Brian':        143000,
-  'Gleason, Robert':         91000,
-  'Chadwick, Evan':          91000,
-  'Decker Haycraft, Kara':   91000,
-  'Harvey, Mark':            19500,
-  'King, Susan':             91000,
-  'Werner, Andrew':         100000,   // OSB associate — production goal per Kyle 8/26/2026
-  'Charek, Benjamin':       91000,   // new LKW dentist — 130% of the $70K collections baseline (Chris 12/22/2026)
-  'Cottrell, Caitlin':      91000,   // new HNS dentist — same baseline
-}
-
 // Individual doctor monthly collections goals — key must match DEMO_DATA.doctors[].name exactly
 export const DOCTOR_COLL_GOALS: Record<string, number> = {
   'Nichols, Christopher':  150000,
@@ -60,6 +39,34 @@ export const DOCTOR_COLL_GOALS: Record<string, number> = {
   'Charek, Benjamin':       70000,   // new-dentist baseline minimum per Chris 12/22/2026
   'Cottrell, Caitlin':      70000,   // new-dentist baseline minimum per Chris 12/22/2026
 }
+
+// Trailing collection rate per doctor, % of gross production collected (sum of collections / sum of gross production over
+// the closed months in lib/months, Jan-Nov 2026). Recompute when a month closes; becomes a full trailing 12 with Dec 2026.
+const ORG_COLL_RATE = 50.1   // company average: used for doctors with no closed months yet (Charek, Cottrell)
+const DOCTOR_COLL_RATE: Record<string, number> = {
+  "Nichols, Christopher":   47.8,
+  "Nichols, Patrick":       57.6,
+  "Osbourne, Brian":        77.3,
+  "Proctor, Sarah":         42.3,
+  "Gleason, Robert":        50.7,
+  "Walters, Carrie":        50.1,
+  "Connolly, Noah":         45.7,
+  "Decker Haycraft, Kara":  52.0,
+  "Chadwick, Evan":         49.1,
+  "Ballard, Erin":          40.1,
+  "Skaggs, Ernest":         61.9,
+  "Weathers, L'Cris":       37.5,
+  "Harvey, Mark":           58.9,
+  "King, Susan":            56.8,
+  "Werner, Andrew":         45.6,
+}
+
+// Individual doctor monthly gross production goals = collections goal / trailing collection rate, nearest $1K
+// (Chris 12/22/2026, approved by Kyle 12/29/2026; replaces the 130% rule)
+export const PROVIDER_GOALS: Record<string, number> = Object.fromEntries(
+  Object.entries(DOCTOR_COLL_GOALS).map(([name, goal]) =>
+    [name, Math.round(goal / ((DOCTOR_COLL_RATE[name] ?? ORG_COLL_RATE) / 100) / 1000) * 1000]),
+)
 
 export const BENCHMARKS = {
   NOI:               { target: 22.5, flagBelow: 18 },
