@@ -38,11 +38,14 @@ export const DOCTOR_COLL_GOALS: Record<string, number> = {
   'Werner, Andrew':         60000,   // OSB associate — collections goal per Kyle 8/26/2026
   'Charek, Benjamin':       70000,   // new-dentist baseline minimum per Chris 12/22/2026
   'Cottrell, Caitlin':      70000,   // new-dentist baseline minimum per Chris 12/22/2026
+  'Vong, Harrison':        70000,   // new-dentist baseline minimum (Kyle 12/29/2026)
+  'Bone, Victoria':        70000,   // new-dentist baseline minimum (Kyle 12/29/2026)
+  'Morgan, Kennedy':       70000,   // new-dentist baseline minimum (Kyle 12/29/2026)
 }
 
 // Trailing collection rate per doctor, % of gross production collected (sum of collections / sum of gross production over
 // the closed months in lib/months, Jan-Nov 2026). Recompute when a month closes; becomes a full trailing 12 with Dec 2026.
-const ORG_COLL_RATE = 50.1   // company average: used for doctors with no closed months yet (Charek, Cottrell)
+const ORG_COLL_RATE = 50.1   // company average: used for new doctors with fewer than 4 closed months (Charek, Cottrell, Vong, Bone, Morgan)
 const DOCTOR_COLL_RATE: Record<string, number> = {
   "Nichols, Christopher":   47.8,
   "Nichols, Patrick":       57.6,
